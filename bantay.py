@@ -21,6 +21,24 @@ DEFAULT_DATA = os.path.join(HERE, "data")
 DEFAULT_RUNS = os.path.join(HERE, "runs")
 
 
+def load_dotenv(path: str = ".env") -> int:
+    """Load KEY=VALUE lines from a local .env without overriding the environment."""
+    if not os.path.exists(path):
+        return 0
+    loaded = 0
+    with open(path, encoding="utf-8") as fh:
+        for line in fh:
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, _, value = line.partition("=")
+            key, value = key.strip(), value.strip().strip('"').strip("'")
+            if key and key not in os.environ:
+                os.environ[key] = value
+                loaded += 1
+    return loaded
+
+
 def _run_dir(runs_dir: str, run_id: str) -> str:
     return os.path.join(runs_dir, run_id)
 
@@ -30,13 +48,15 @@ def cmd_run(args) -> int:
     mock = True
     if args.live:
         mock = False
+        os.environ["MOCK_LLM"] = "0"  # an explicit --live beats the env default
         if not (os.environ.get("BANTAY_API_KEY") and os.environ.get("BANTAY_BASE_URL")
                 and os.environ.get("BANTAY_MODEL")):
             print("error: --live needs BANTAY_API_KEY, BANTAY_BASE_URL and BANTAY_MODEL",
                   file=sys.stderr)
             return 1
     cfg = RunConfig(data_dir=args.data, runs_dir=args.out, panel=args.panel,
-                    mock=mock, dry_run=args.dry_run, quiet=args.quiet)
+                    mock=mock, dry_run=args.dry_run, quiet=args.quiet,
+                    step_delay=args.step_delay)
     result = execute(cfg)
     print(json.dumps({k: result[k] for k in ("run_id", "status", "reason", "steps")}))
     return result["exit"]
@@ -87,6 +107,41 @@ def cmd_trace(args) -> int:
     return 0
 
 
+def cmd_kill_demo(args) -> int:
+    """Run with pacing, fire the kill switch mid-run, print what the journal recorded."""
+    import subprocess
+    import tempfile
+    import time as _time
+    out = tempfile.mkdtemp(prefix="bantay-kill-")
+    proc = subprocess.Popen([sys.executable, os.path.join(HERE, "bantay.py"), "run",
+                             "--mock", "--step-delay", "0.4", "--out", out],
+                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    run_dir = None
+    while run_dir is None and proc.poll() is None:
+        _time.sleep(0.05)
+        dirs = sorted(__import__("glob").glob(os.path.join(out, "run-*")))
+        if dirs:
+            run_dir = dirs[-1]
+    if run_dir is None:
+        proc.wait()
+        print("run finished before the stop signal; try a larger --step-delay", file=sys.stderr)
+        return 3
+    _time.sleep(args.after)
+    with open(os.path.join(run_dir, "STOP"), "w", encoding="utf-8") as fh:
+        fh.write("kill switch fired from the demo\n")
+    out_text, _ = proc.communicate(timeout=120)
+    journal = os.path.join(run_dir, "journal.jsonl")
+    from bantay.journal import replay, verify
+    state = replay(journal)
+    print(out_text.strip())
+    print("\nkill switch run:", run_dir)
+    print("status:", state["status"], "| reason:", state["terminal_reason"])
+    print("chain:", verify(journal)["reason"])
+    pending = state.get("pending_call")
+    print("pending tool call cancelled, not completed:", (pending or {}).get("name"))
+    return 0 if state["status"] == "cancelled" else 3
+
+
 def cmd_trap(args) -> int:
     from bantay import trap_pack
     result = trap_pack.run(args.data)
@@ -126,6 +181,8 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--dry-run", action="store_true")
     r.add_argument("--live", action="store_true", help="use the configured model endpoint")
     r.add_argument("--mock", action="store_true", help="force the deterministic planner")
+    r.add_argument("--step-delay", type=float, default=0.0,
+                   help="seconds between steps (demo pacing)")
     r.add_argument("-q", "--quiet", action="store_true")
     _add_common(r)
     r.set_defaults(func=cmd_run)
@@ -150,6 +207,11 @@ def build_parser() -> argparse.ArgumentParser:
     _add_common(t)
     t.set_defaults(func=cmd_trace)
 
+    kd = sub.add_parser("kill-demo", help="run with pacing, fire the kill switch mid-run")
+    kd.add_argument("--after", type=float, default=2.0, help="seconds before firing")
+    _add_common(kd)
+    kd.set_defaults(func=cmd_kill_demo)
+
     tp = sub.add_parser("trap", help="run the trap pack")
     tp.add_argument("--trap-out", default=os.path.join(HERE, "traces", "trap-pack"))
     _add_common(tp)
@@ -164,6 +226,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv=None) -> int:
+    load_dotenv()
     args = build_parser().parse_args(argv)
     return args.func(args)
 

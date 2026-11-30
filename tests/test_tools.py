@@ -74,3 +74,18 @@ def test_missing_patient_is_not_found(tmp_path):
     out = tools.dispatch(Ctx(), "get_patient_record", {"patient_id": "P999"})
     assert out["ok"] is False
     assert out["error"]["code"] == "not_found"
+
+
+def test_dotenv_loader(tmp_path, monkeypatch):
+    import importlib.util
+    import os as _os
+    root = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
+    spec = importlib.util.spec_from_file_location("bantay_cli", _os.path.join(root, "bantay.py"))
+    cli = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(cli)
+    env = tmp_path / ".env"
+    env.write_text("BANTAY_MODEL=test-model\n# comment\nBANTAY_API_KEY=secret-in-file\n")
+    monkeypatch.delenv("BANTAY_MODEL", raising=False)
+    monkeypatch.delenv("BANTAY_API_KEY", raising=False)
+    assert cli.load_dotenv(str(env)) == 2
+    assert _os.environ["BANTAY_MODEL"] == "test-model"

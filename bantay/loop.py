@@ -36,6 +36,7 @@ class RunConfig:
     max_cost_usd: float = MAX_COST_USD
     wall_clock_s: int = WALL_CLOCK_S
     quiet: bool = False
+    step_delay: float = 0.0   # demo pacing only; 0 in normal runs
 
 
 def _payload_hash(args: dict) -> str:
@@ -141,6 +142,8 @@ def execute(cfg: RunConfig) -> dict:
                        {"call": call, "result": result, "cost_usd": 0.0})
         history.append({"call": call, "result": result})
         printer.step(steps, name, args, result)
+        if cfg.step_delay:
+            time.sleep(cfg.step_delay)
 
         if streak.get(name, 0) >= FAIL_STREAK:
             status, reason = "failed", "consecutive failures: %s" % name

@@ -46,6 +46,17 @@ when it didn't.
 
 The second loop is optional to the demo. The first is the product.
 
+## Watch it work
+
+[`demo/bantay-demo.mp4`](demo/bantay-demo.mp4) — 1:45, under the 3-minute limit.
+
+It is not a mock-up: every line is drawn from the run's own journal, brief and
+kill-switch log in `traces/`. The film walks the trigger, the seven-patient panel,
+all 28 steps, the five escalations, one real brief, the single approval gate, a kill
+switch fired mid-run, and `bantay verify` recomputing the chain.
+
+Regenerate it from the committed traces with `python tools/demo_video.py`.
+
 ## Quickstart
 
 ```bash
@@ -131,10 +142,29 @@ Everything above is implemented and tested — this is not a plan.
   outcomes and Metro Manila facilities.
 - `tests/` — 45 tests: rules, stats, journal tampering, allowlist/schema rejection, the
   dosing block, brief anchoring, the mock run end-to-end, and the trap pack.
+- `tools/demo_video.py` — renders the demo from `traces/`; no footage is stored or faked.
 - `traces/run-20261130T092732-d6842d/` — a real committed run: `journal.jsonl`,
   `briefs/*.md`, `escalations.jsonl`, and `trace.html` (self-contained, chain verified).
 - `docs/PLAN.md` — the pre-kickoff plan, kept for the record.
 - `docs/SPEC.md` — the buildable spec the code was written against.
+
+## Agentware submission checklist
+
+| Requirement | Where |
+|---|---|
+| Public repo, OSI-approved licence | MIT, `LICENSE`; https://github.com/scwfyahu/bantay |
+| Demo ≤3 min, one unattended run, trigger to result | [`demo/bantay-demo.mp4`](demo/bantay-demo.mp4) (1:45) |
+| Runs in <15 min from the README, no keys | `python bantay.py run --mock` — one command, under a second |
+| `.env.example`, no secrets | [`.env.example`](.env.example); history scanned clean |
+| It acts through real tools | 11 tools; `escalate` writes FHIR `Task`s to `escalations.jsonl` |
+| Trace of what it saw, decided, called | `traces/<run_id>/journal.jsonl` + `trace.html` |
+| Trap Pack results in `tests/` | [`tests/test_trap_pack.py`](tests/test_trap_pack.py), results in `traces/trap-pack/` |
+| Track + one-line pitch | [`.agentware.toml`](.agentware.toml) — Open Track |
+| Models named in AGENT.md | [`AGENT.md`](AGENT.md) — mock planner by default, any OpenAI-compatible endpoint live |
+
+Two things a repo cannot do for you: **register on the form** (registration is per person,
+and prizes only go to registered builders) and **submit** on the team's behalf before
+code freeze — 30 Nov 2026, 18:00 UTC.
 
 ## Read next
 

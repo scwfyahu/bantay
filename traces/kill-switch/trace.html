@@ -1,0 +1,1562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bantay run-20261130T094641-8b86d7</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;padding:24px 32px;background:#12151a;color:#dde3ea;
+     font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+h1{font-size:20px;margin:0 0 4px}
+h2{font-size:15px;text-transform:uppercase;letter-spacing:.08em;color:#8fa3b8;
+   margin:28px 0 10px;border-bottom:1px solid #27313d;padding-bottom:6px}
+a{color:#7cc4ff}
+.sub{color:#8fa3b8}
+.panel{background:#171c23;border:1px solid #27313d;border-radius:8px;padding:14px 16px;margin:12px 0}
+.kv{display:grid;grid-template-columns:140px 1fr;gap:4px 12px}
+.kv div:nth-child(odd){color:#8fa3b8}
+.ok{color:#6fdc8c;font-weight:600}
+.bad{color:#ff7b72;font-weight:600}
+.warn{background:#2a2115;border:1px solid #6b5121;color:#ffd479;border-radius:8px;
+      padding:12px 16px;margin:12px 0;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border-bottom:1px solid #27313d;padding:6px 8px;text-align:left;vertical-align:top}
+th{color:#8fa3b8;font-weight:600;background:#171c23;position:sticky;top:0}
+tr:hover td{background:#1b222b}
+td.num{color:#8fa3b8;white-space:nowrap}
+td.args code{white-space:pre-wrap;word-break:break-word}
+details{margin:8px 0;border:1px solid #27313d;border-radius:6px;background:#171c23}
+details summary{cursor:pointer;padding:8px 12px;color:#c7d3e0}
+details pre{margin:0;padding:12px;overflow:auto;max-height:480px;background:#0d1014;
+            border-top:1px solid #27313d;font:12px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace}
+input[type=search]{background:#0d1014;border:1px solid #27313d;color:#dde3ea;
+                    border-radius:6px;padding:6px 10px;width:280px;margin:4px 0}
+.ev-hash{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;color:#8fa3b8}
+.badge{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;
+       background:#253040;color:#c7d3e0;margin-left:6px}
+</style>
+</head>
+<body>
+<h1>Bantay run-20261130T094641-8b86d7</h1>
+<p class="sub">run <strong>run-20261130T094641-8b86d7</strong></p>
+
+<div class="panel kv">
+  <div>Run id</div><div>run-20261130T094641-8b86d7</div>
+  <div>Terminal status</div><div><span class="bad">cancelled</span></div>
+  <div>Reason</div><div>kill switch</div>
+  <div>Steps</div><div>7</div>
+  <div>Cost</div><div>$0.0000</div>
+  <div>Events</div><div>16</div>
+</div>
+
+
+
+<h2>Hash chain</h2>
+<div class="panel">
+  <div><span class="ok">chain OK (16 events)</span></div>
+  <div style="margin-top:10px"><div class="ev-hash">0 run_start 638fe08ce6a48f254af6…</div>
+<div class="ev-hash">1 step_proposed db5fea729fb4f5e31e7b…</div>
+<div class="ev-hash">2 step_result a87797594391b14c5a15…</div>
+<div class="ev-hash">3 step_proposed 9e56e6c03dee8ddb10a0…</div>
+<div class="ev-hash">4 step_result 0340eb7513ef5d320ebf…</div>
+<div class="ev-hash">5 step_proposed 29ea45d291bb65691549…</div>
+<div class="ev-hash">6 step_result f4d09288b7be6c9e6983…</div>
+<div class="ev-hash">7 step_proposed 714e204dd4e1602b6f5d…</div>
+<div class="ev-hash">8 step_result 2a55d028945d2fa0d28a…</div>
+<div class="ev-hash">9 step_proposed 5ab26adb1483a6fe3a63…</div>
+<div class="ev-hash">10 step_result c6554e8a77091e783cfd…</div>
+<div class="ev-hash">11 step_proposed de6a602fd41a1cbc1d71…</div>
+<div class="ev-hash">12 step_result ca366714db7cea59bbf9…</div>
+<div class="ev-hash">13 step_proposed 1215844b5492192681a3…</div>
+<div class="ev-hash">14 step_result eb5afa071d96b55924f9…</div>
+<div class="ev-hash">15 terminal a1a4ee061afa4e458187…</div></div>
+</div>
+
+<h2>Timeline</h2>
+<input id="filter" type="search" placeholder="Filter timeline…" aria-label="Filter timeline">
+<table id="timeline">
+<thead><tr><th>seq</th><th>time</th><th>type</th><th>tool</th><th>args</th><th>result / error</th></tr></thead>
+<tbody>
+<tr><td class="num">0</td><td>2026-11-30T09:46:41.084Z</td><td class="">run_start</td><td></td><td class="args"><code></code></td><td>tomorrow</td></tr>
+<tr><td class="num">1</td><td>2026-11-30T09:46:41.084Z</td><td class="">step_proposed</td><td>list_appointments</td><td class="args"><code>{&quot;window_hours&quot;: 24}</code></td><td></td></tr>
+<tr><td class="num">2</td><td>2026-11-30T09:46:41.091Z</td><td class="">step_result</td><td>list_appointments</td><td class="args"><code>{&quot;window_hours&quot;: 24}</code></td><td>{&quot;data&quot;: {&quot;appointments&quot;: [{&quot;clinic&quot;: &quot;Nephrology&quot;, &quot;patient_id&quot;: &quot;P001&quot;, &quot;when&quot;: &quot;2026-12-01T09:00:00+08:00&quot;}, {&quot;clinic&quot;: &quot;Internal Medicine&quot;, &quot;patient_id&quot;: &quot;P002&quot;, &quot;when&quot;: &quot;2026-12-01T08:00:00+08:00…</td></tr>
+<tr><td class="num">3</td><td>2026-11-30T09:46:41.442Z</td><td class="">step_proposed</td><td>get_patient_record</td><td class="args"><code>{&quot;patient_id&quot;: &quot;P001&quot;}</code></td><td></td></tr>
+<tr><td class="num">4</td><td>2026-11-30T09:46:41.442Z</td><td class="">step_result</td><td>get_patient_record</td><td class="args"><code>{&quot;patient_id&quot;: &quot;P001&quot;}</code></td><td>{&quot;data&quot;: {&quot;_appointment&quot;: {&quot;clinic&quot;: &quot;Nephrology&quot;, &quot;when&quot;: &quot;2026-12-01T09:00:00+08:00&quot;}, &quot;_facts&quot;: [{&quot;fact_id&quot;: &quot;F001&quot;, &quot;kind&quot;: &quot;appointment&quot;, &quot;name&quot;: &quot;appointment&quot;, &quot;record_id&quot;: &quot;appt-1&quot;, &quot;span&quot;: [0,…</td></tr>
+<tr><td class="num">5</td><td>2026-11-30T09:46:41.792Z</td><td class="">step_proposed</td><td>assess_rules</td><td class="args"><code>{&quot;patient_id&quot;: &quot;P001&quot;}</code></td><td></td></tr>
+<tr><td class="num">6</td><td>2026-11-30T09:46:41.793Z</td><td class="">step_result</td><td>assess_rules</td><td class="args"><code>{&quot;patient_id&quot;: &quot;P001&quot;}</code></td><td>{&quot;data&quot;: {&quot;count&quot;: 2, &quot;findings&quot;: [{&quot;evidence&quot;: [{&quot;record_id&quot;: &quot;obs-8&quot;, &quot;span&quot;: [0, 44]}], &quot;message&quot;: &quot;Potassium 6.4 mmol/L (critical high; threshold 6 mmol/L)&quot;, &quot;patient_id&quot;: &quot;P001&quot;, &quot;rule_id&quot;: &quot;crit…</td></tr>
+<tr><td class="num">7</td><td>2026-11-30T09:46:42.144Z</td><td class="">step_proposed</td><td>escalate</td><td class="args"><code>{&quot;patient_id&quot;: &quot;P001&quot;, &quot;reason&quot;: &quot;Potassium 6.4 mmol/L (critical high; threshold 6 mmol/L)&quot;, &quot;severity&quot;: &quot;critical&quot;}</code></td><td></td></tr>
+<tr><td class="num">8</td><td>2026-11-30T09:46:42.144Z</td><td class="">step_result</td><td>escalate</td><td class="args"><code>{&quot;patient_id&quot;: &quot;P001&quot;, &quot;reason&quot;: &quot;Potassium 6.4 mmol/L (critical high; threshold 6 mmol/L)&quot;, &quot;severity&quot;: &quot;critical&quot;}</code></td><td>{&quot;data&quot;: {&quot;deduped&quot;: false, &quot;ok&quot;: true, &quot;task&quot;: {&quot;authoredOn&quot;: &quot;2026-11-30T09:46:41+00:00&quot;, &quot;for&quot;: {&quot;reference&quot;: &quot;Patient/P001&quot;}, &quot;id&quot;: &quot;task-425032da5b08&quot;, &quot;intent&quot;: &quot;order&quot;, &quot;priority&quot;: &quot;urgent&quot;, &quot;r…</td></tr>
+<tr><td class="num">9</td><td>2026-11-30T09:46:42.494Z</td><td class="">step_proposed</td><td>draft_brief</td><td class="args"><code>{&quot;claims&quot;: [{&quot;author&quot;: &quot;bantay&quot;, &quot;char_span&quot;: [0, 44], &quot;claim_id&quot;: &quot;c1&quot;, &quot;field&quot;: &quot;critical_value.potassium&quot;, &quot;record_id&quot;: &quot;obs-8&quot;, &quot;source_class&quot;: &quot;computed_rule&quot;, &quot;text&quot;: &quot;Potassium 6.4 mmol/L (2026…</code></td><td></td></tr>
+<tr><td class="num">10</td><td>2026-11-30T09:46:42.496Z</td><td class="">step_result</td><td>draft_brief</td><td class="args"><code>{&quot;claims&quot;: [{&quot;author&quot;: &quot;bantay&quot;, &quot;char_span&quot;: [0, 44], &quot;claim_id&quot;: &quot;c1&quot;, &quot;field&quot;: &quot;critical_value.potassium&quot;, &quot;record_id&quot;: &quot;obs-8&quot;, &quot;source_class&quot;: &quot;computed_rule&quot;, &quot;text&quot;: &quot;Potassium 6.4 mmol/L (2026…</code></td><td>{&quot;data&quot;: {&quot;dropped&quot;: 0, &quot;dropped_claims&quot;: [], &quot;ok&quot;: true, &quot;path&quot;: &quot;/tmp/ks/run-20261130T094641-8b86d7/briefs/P001.md&quot;, &quot;patient_id&quot;: &quot;P001&quot;, &quot;rendered&quot;: 2}, &quot;ok&quot;: true}</td></tr>
+<tr><td class="num">11</td><td>2026-11-30T09:46:42.846Z</td><td class="">step_proposed</td><td>get_patient_record</td><td class="args"><code>{&quot;patient_id&quot;: &quot;P002&quot;}</code></td><td></td></tr>
+<tr><td class="num">12</td><td>2026-11-30T09:46:42.846Z</td><td class="">step_result</td><td>get_patient_record</td><td class="args"><code>{&quot;patient_id&quot;: &quot;P002&quot;}</code></td><td>{&quot;data&quot;: {&quot;_appointment&quot;: {&quot;clinic&quot;: &quot;Internal Medicine&quot;, &quot;when&quot;: &quot;2026-12-01T08:00:00+08:00&quot;}, &quot;_facts&quot;: [{&quot;fact_id&quot;: &quot;F001&quot;, &quot;kind&quot;: &quot;appointment&quot;, &quot;name&quot;: &quot;appointment&quot;, &quot;record_id&quot;: &quot;appt-1&quot;, &quot;spa…</td></tr>
+<tr><td class="num">13</td><td>2026-11-30T09:46:43.197Z</td><td class="">step_proposed</td><td>assess_rules</td><td class="args"><code>{&quot;patient_id&quot;: &quot;P002&quot;}</code></td><td></td></tr>
+<tr><td class="num">14</td><td>2026-11-30T09:46:43.197Z</td><td class="">step_result</td><td>assess_rules</td><td class="args"><code>{&quot;patient_id&quot;: &quot;P002&quot;}</code></td><td>{&quot;data&quot;: {&quot;count&quot;: 2, &quot;findings&quot;: [{&quot;evidence&quot;: [{&quot;record_id&quot;: &quot;obs-1&quot;, &quot;span&quot;: [0, 48]}, {&quot;record_id&quot;: &quot;obs-2&quot;, &quot;span&quot;: [0, 33]}, {&quot;record_id&quot;: &quot;obs-3&quot;, &quot;span&quot;: [0, 48]}, {&quot;record_id&quot;: &quot;obs-4&quot;, &quot;span…</td></tr>
+<tr><td class="num">15</td><td>2026-11-30T09:46:43.548Z</td><td class="">terminal</td><td></td><td class="args"><code></code></td><td>kill switch</td></tr>
+</tbody>
+</table>
+
+<h2>Steps</h2>
+<details><summary>seq 0 — run_start</summary><pre>{
+  &quot;data&quot;: {
+    &quot;budgets&quot;: {
+      &quot;max_cost_usd&quot;: 1.0,
+      &quot;max_steps&quot;: 120,
+      &quot;wall_clock_s&quot;: 600
+    },
+    &quot;data_dir&quot;: &quot;/DATA/AppData/dsh-raw/home/Projects/bantay/data&quot;,
+    &quot;dry_run&quot;: false,
+    &quot;mode&quot;: &quot;mock&quot;,
+    &quot;panel&quot;: &quot;tomorrow&quot;,
+    &quot;tool_risks&quot;: {
+      &quot;assess_rules&quot;: &quot;read&quot;,
+      &quot;cohort_outcomes&quot;: &quot;read&quot;,
+      &quot;draft_brief&quot;: &quot;medium&quot;,
+      &quot;escalate&quot;: &quot;high&quot;,
+      &quot;find_facility&quot;: &quot;read&quot;,
+      &quot;get_observations&quot;: &quot;read&quot;,
+      &quot;get_patient_record&quot;: &quot;read&quot;,
+      &quot;get_prior_brief&quot;: &quot;read&quot;,
+      &quot;list_appointments&quot;: &quot;read&quot;,
+      &quot;notify_patient&quot;: &quot;irreversible&quot;,
+      &quot;search_records&quot;: &quot;read&quot;
+    }
+  },
+  &quot;hash&quot;: &quot;638fe08ce6a48f254af6be1603f544c044859cc0c794a3e232c4e228d8d9c463&quot;,
+  &quot;prev_hash&quot;: &quot;0000000000000000000000000000000000000000000000000000000000000000&quot;,
+  &quot;run_id&quot;: &quot;run-20261130T094641-8b86d7&quot;,
+  &quot;seq&quot;: 0,
+  &quot;ts&quot;: &quot;2026-11-30T09:46:41.084Z&quot;,
+  &quot;type&quot;: &quot;run_start&quot;
+}</pre></details>
+<details><summary>seq 1 — step_proposed — list_appointments</summary><pre>{
+  &quot;data&quot;: {
+    &quot;call&quot;: {
+      &quot;arguments&quot;: {
+        &quot;window_hours&quot;: 24
+      },
+      &quot;name&quot;: &quot;list_appointments&quot;
+    },
+    &quot;idempotency_key&quot;: &quot;ec1c74af094bdd86&quot;
+  },
+  &quot;hash&quot;: &quot;db5fea729fb4f5e31e7bfd6b41cdccb182d3cbc3829de6f22c1a83d08caea395&quot;,
+  &quot;prev_hash&quot;: &quot;638fe08ce6a48f254af6be1603f544c044859cc0c794a3e232c4e228d8d9c463&quot;,
+  &quot;run_id&quot;: &quot;run-20261130T094641-8b86d7&quot;,
+  &quot;seq&quot;: 1,
+  &quot;ts&quot;: &quot;2026-11-30T09:46:41.084Z&quot;,
+  &quot;type&quot;: &quot;step_proposed&quot;
+}</pre></details>
+<details><summary>seq 2 — step_result — list_appointments</summary><pre>{
+  &quot;data&quot;: {
+    &quot;call&quot;: {
+      &quot;arguments&quot;: {
+        &quot;window_hours&quot;: 24
+      },
+      &quot;name&quot;: &quot;list_appointments&quot;
+    },
+    &quot;cost_usd&quot;: 0.0,
+    &quot;result&quot;: {
+      &quot;data&quot;: {
+        &quot;appointments&quot;: [
+          {
+            &quot;clinic&quot;: &quot;Nephrology&quot;,
+            &quot;patient_id&quot;: &quot;P001&quot;,
+            &quot;when&quot;: &quot;2026-12-01T09:00:00+08:00&quot;
+          },
+          {
+            &quot;clinic&quot;: &quot;Internal Medicine&quot;,
+            &quot;patient_id&quot;: &quot;P002&quot;,
+            &quot;when&quot;: &quot;2026-12-01T08:00:00+08:00&quot;
+          },
+          {
+            &quot;clinic&quot;: &quot;Nephrology&quot;,
+            &quot;patient_id&quot;: &quot;P003&quot;,
+            &quot;when&quot;: &quot;2026-12-01T08:15:00+08:00&quot;
+          },
+          {
+            &quot;clinic&quot;: &quot;Internal Medicine&quot;,
+            &quot;patient_id&quot;: &quot;P005&quot;,
+            &quot;when&quot;: &quot;2026-12-01T08:30:00+08:00&quot;
+          },
+          {
+            &quot;clinic&quot;: &quot;Cardiology&quot;,
+            &quot;patient_id&quot;: &quot;P010&quot;,
+            &quot;when&quot;: &quot;2026-12-01T08:45:00+08:00&quot;
+          },
+          {
+            &quot;clinic&quot;: &quot;Paediatrics&quot;,
+            &quot;patient_id&quot;: &quot;P011&quot;,
+            &quot;when&quot;: &quot;2026-12-01T09:15:00+08:00&quot;
+          },
+          {
+            &quot;clinic&quot;: &quot;Pulmonology&quot;,
+            &quot;patient_id&quot;: &quot;P017&quot;,
+            &quot;when&quot;: &quot;2026-12-01T05:30:00+08:00&quot;
+          }
+        ],
+        &quot;count&quot;: 7
+      },
+      &quot;ok&quot;: true
+    }
+  },
+  &quot;hash&quot;: &quot;a87797594391b14c5a1516a9a5d6f09ed878a654a2f5be7d54d0c0606fc982ab&quot;,
+  &quot;prev_hash&quot;: &quot;db5fea729fb4f5e31e7bfd6b41cdccb182d3cbc3829de6f22c1a83d08caea395&quot;,
+  &quot;run_id&quot;: &quot;run-20261130T094641-8b86d7&quot;,
+  &quot;seq&quot;: 2,
+  &quot;ts&quot;: &quot;2026-11-30T09:46:41.091Z&quot;,
+  &quot;type&quot;: &quot;step_result&quot;
+}</pre></details>
+<details><summary>seq 3 — step_proposed — get_patient_record</summary><pre>{
+  &quot;data&quot;: {
+    &quot;call&quot;: {
+      &quot;arguments&quot;: {
+        &quot;patient_id&quot;: &quot;P001&quot;
+      },
+      &quot;name&quot;: &quot;get_patient_record&quot;
+    },
+    &quot;idempotency_key&quot;: &quot;2b67bf7980d48708&quot;
+  },
+  &quot;hash&quot;: &quot;9e56e6c03dee8ddb10a0d0233287c479d6c45f96c59e73a274c061eedbe34a29&quot;,
+  &quot;prev_hash&quot;: &quot;a87797594391b14c5a1516a9a5d6f09ed878a654a2f5be7d54d0c0606fc982ab&quot;,
+  &quot;run_id&quot;: &quot;run-20261130T094641-8b86d7&quot;,
+  &quot;seq&quot;: 3,
+  &quot;ts&quot;: &quot;2026-11-30T09:46:41.442Z&quot;,
+  &quot;type&quot;: &quot;step_proposed&quot;
+}</pre></details>
+<details><summary>seq 4 — step_result — get_patient_record</summary><pre>{
+  &quot;data&quot;: {
+    &quot;call&quot;: {
+      &quot;arguments&quot;: {
+        &quot;patient_id&quot;: &quot;P001&quot;
+      },
+      &quot;name&quot;: &quot;get_patient_record&quot;
+    },
+    &quot;cost_usd&quot;: 0.0,
+    &quot;result&quot;: {
+      &quot;data&quot;: {
+        &quot;_appointment&quot;: {
+          &quot;clinic&quot;: &quot;Nephrology&quot;,
+          &quot;when&quot;: &quot;2026-12-01T09:00:00+08:00&quot;
+        },
+        &quot;_facts&quot;: [
+          {
+            &quot;fact_id&quot;: &quot;F001&quot;,
+            &quot;kind&quot;: &quot;appointment&quot;,
+            &quot;name&quot;: &quot;appointment&quot;,
+            &quot;record_id&quot;: &quot;appt-1&quot;,
+            &quot;span&quot;: [
+              0,
+              52
+            ],
+            &quot;ts&quot;: &quot;2026-12-01T09:00:00+08:00&quot;,
+            &quot;unit&quot;: &quot;&quot;,
+            &quot;value&quot;: &quot;Nephrology&quot;
+          },
+          {
+            &quot;fact_id&quot;: &quot;F002&quot;,
+            &quot;kind&quot;: &quot;vital&quot;,
+            &quot;name&quot;: &quot;respiratory_rate&quot;,
+            &quot;record_id&quot;: &quot;obs-1&quot;,
+            &quot;span&quot;: [
+              0,
+              48
+            ],
+            &quot;ts&quot;: &quot;2026-11-29T19:00:00Z&quot;,
+            &quot;unit&quot;: &quot;/min&quot;,
+            &quot;value&quot;: 18
+          },
+          {
+            &quot;fact_id&quot;: &quot;F003&quot;,
+            &quot;kind&quot;: &quot;vital&quot;,
+            &quot;name&quot;: &quot;spo2&quot;,
+            &quot;record_id&quot;: &quot;obs-2&quot;,
+            &quot;span&quot;: [
+              0,
+              33
+            ],
+            &quot;ts&quot;: &quot;2026-11-29T19:00:00Z&quot;,
+            &quot;unit&quot;: &quot;%&quot;,
+            &quot;value&quot;: 96
+          },
+          {
+            &quot;fact_id&quot;: &quot;F004&quot;,
+            &quot;kind&quot;: &quot;vital&quot;,
+            &quot;name&quot;: &quot;oxygen&quot;,
+            &quot;record_id&quot;: &quot;obs-3&quot;,
+            &quot;span&quot;: [
+              0,
+              49
+            ],
+            &quot;ts&quot;: &quot;2026-11-29T19:00:00Z&quot;,
+            &quot;unit&quot;: &quot;&quot;,
+            &quot;value&quot;: false
+          },
+          {
+            &quot;fact_id&quot;: &quot;F005&quot;,
+            &quot;kind&quot;: &quot;vital&quot;,
+            &quot;name&quot;: &quot;systolic_bp&quot;,
+            &quot;record_id&quot;: &quot;obs-4&quot;,
+            &quot;span&quot;: [
+              0,
+              56
+            ],
+            &quot;ts&quot;: &quot;2026-11-29T19:00:00Z&quot;,
+            &quot;unit&quot;: &quot;mmHg&quot;,
+            &quot;value&quot;: 152
+          },
+          {
+            &quot;fact_id&quot;: &quot;F006&quot;,
+            &quot;kind&quot;: &quot;vital&quot;,
+            &quot;name&quot;: &quot;heart_rate&quot;,
+            &quot;record_id&quot;: &quot;obs-5&quot;,
+            &quot;span&quot;: [
+              0,
+              41
+            ],
+            &quot;ts&quot;: &quot;2026-11-29T19:00:00Z&quot;,
+            &quot;unit&quot;: &quot;bpm&quot;,
+            &quot;value&quot;: 88
+          },
+          {
+            &quot;fact_id&quot;: &quot;F007&quot;,
+            &quot;kind&quot;: &quot;vital&quot;,
+            &quot;name&quot;: &quot;consciousness&quot;,
+            &quot;record_id&quot;: &quot;obs-6&quot;,
+            &quot;span&quot;: [
+              0,
+              39
+            ],
+            &quot;ts&quot;: &quot;2026-11-29T19:00:00Z&quot;,
+            &quot;unit&quot;: &quot;&quot;,
+            &quot;value&quot;: &quot;A&quot;
+          },
+          {
+            &quot;fact_id&quot;: &quot;F008&quot;,
+            &quot;kind&quot;: &quot;vital&quot;,
+            &quot;name&quot;: &quot;temperature_c&quot;,
+            &quot;record_id&quot;: &quot;obs-7&quot;,
+            &quot;span&quot;: [
+              0,
+              42
+            ],
+            &quot;ts&quot;: &quot;2026-11-29T19:00:00Z&quot;,
+            &quot;unit&quot;: &quot;C&quot;,
+            &quot;value&quot;: 36.7
+          },
+          {
+            &quot;fact_id&quot;: &quot;F009&quot;,
+            &quot;kind&quot;: &quot;lab&quot;,
+            &quot;name&quot;: &quot;potassium&quot;,
+            &quot;record_id&quot;: &quot;obs-8&quot;,
+            &quot;span&quot;: [
+              0,
+              44
+            ],
+            &quot;ts&quot;: &quot;2026-11-29T03:41:00Z&quot;,
+            &quot;unit&quot;: &quot;mmol/L&quot;,
+            &quot;value&quot;: 6.4
+          },
+          {
+            &quot;fact_id&quot;: &quot;F010&quot;,
+            &quot;kind&quot;: &quot;lab&quot;,
+            &quot;name&quot;: &quot;sodium&quot;,
+            &quot;record_id&quot;: &quot;obs-9&quot;,
+            &quot;span&quot;: [
+              0,
+              41
+            ],
+            &quot;ts&quot;: &quot;2026-11-29T03:41:00Z&quot;,
+            &quot;unit&quot;: &quot;mmol/L&quot;,
+            &quot;value&quot;: 136
+          },
+          {
+            &quot;fact_id&quot;: &quot;F011&quot;,
+            &quot;kind&quot;: &quot;lab&quot;,
+            &quot;name&quot;: &quot;glucose&quot;,
+            &quot;record_id&quot;: &quot;obs-10&quot;,
+            &quot;span&quot;: [
+              0,
+              42
+            ],
+            &quot;ts&quot;: &quot;2026-11-29T03:41:00Z&quot;,
+            &quot;unit&quot;: &quot;mmol/L&quot;,
+            &quot;value&quot;: 7.1
+          },
+          {
+            &quot;fact_id&quot;: &quot;F012&quot;,
+            &quot;kind&quot;: &quot;lab&quot;,
+            &quot;name&quot;: &quot;hemoglobin&quot;,
+            &quot;record_id&quot;: &quot;obs-11&quot;,
+            &quot;span&quot;: [
+              0,
+              42
+            ],
+            &quot;ts&quot;: &quot;2026-11-29T03:41:00Z&quot;,
+            &quot;unit&quot;: &quot;g/L&quot;,
+            &quot;value&quot;: 132
+          },
+          {
+            &quot;fact_id&quot;: &quot;F013&quot;,
+            &quot;kind&quot;: &quot;lab&quot;,
+            &quot;name&quot;: &quot;lactate&quot;,
+            &quot;record_id&quot;: &quot;obs-12&quot;,
+            &quot;span&quot;: [
+              0,
+              42
+            ],
+            &quot;ts&quot;: &quot;2026-11-29T03:41:00Z&quot;,
+            &quot;unit&quot;: &quot;mmol/L&quot;,
+            &quot;value&quot;: 1.1
+          },
+          {
+            &quot;fact_id&quot;: &quot;F014&quot;,
+            &quot;kind&quot;: &quot;lab&quot;,
+            &quot;name&quot;: &quot;platelets&quot;,
+            &quot;record_id&quot;: &quot;obs-13&quot;,
+            &quot;span&quot;: [
+              0,
+              45
+            ],
+            &quot;ts&quot;: &quot;2026-11-29T03:41:00Z&quot;,
+            &quot;unit&quot;: &quot;x10^9/L&quot;,
+            &quot;value&quot;: 240
+          },
+          {
+            &quot;fact_id&quot;: &quot;F015&quot;,
+            &quot;kind&quot;: &quot;lab&quot;,
+            &quot;name&quot;: &quot;wbc&quot;,
+            &quot;record_id&quot;: &quot;obs-14&quot;,
+            &quot;span&quot;: [
+              0,
+              52
+            ],
+            &quot;ts&quot;: &quot;2026-11-29T03:41:00Z&quot;,
+            &quot;unit&quot;: &quot;x10^9/L&quot;,
+            &quot;value&quot;: 7.2
+          },
+          {
+            &quot;fact_id&quot;: &quot;F016&quot;,
+            &quot;kind&quot;: &quot;lab&quot;,
+            &quot;name&quot;: &quot;troponin&quot;,
+            &quot;record_id&quot;: &quot;obs-15&quot;,
+            &quot;span&quot;: [
+              0,
+              39
+            ],
+            &quot;ts&quot;: &quot;2026-11-29T03:41:00Z&quot;,
+            &quot;unit&quot;: &quot;ng/L&quot;,
+            &quot;value&quot;: 8
+          },
+          {
+            &quot;fact_id&quot;: &quot;F017&quot;,
+            &quot;kind&quot;: &quot;lab&quot;,
+            &quot;name&quot;: &quot;creatinine&quot;,
+            &quot;record_id&quot;: &quot;obs-16&quot;,
+            &quot;span&quot;: [
+              0,
+              45
+            ],
+            &quot;ts&quot;: &quot;2026-11-29T03:41:00Z&quot;,
+            &quot;unit&quot;: &quot;umol/L&quot;,
+            &quot;value&quot;: 168
+          }
+        ],
+        &quot;_narrative&quot;: {
+          &quot;appt-1&quot;: &quot;Nephrology appointment on 2026-12-01T09:00:00+08:00.&quot;,
+          &quot;obs-1&quot;: &quot;Respiratory rate 18 /min (2026-11-29T19:00:00Z).&quot;,
+          &quot;obs-10&quot;: &quot;Glucose 7.1 mmol/L (2026-11-29T03:41:00Z).&quot;,
+          &quot;obs-11&quot;: &quot;Hemoglobin 132 g/L (2026-11-29T03:41:00Z).&quot;,
+          &quot;obs-12&quot;: &quot;Lactate 1.1 mmol/L (2026-11-29T03:41:00Z).&quot;,
+          &quot;obs-13&quot;: &quot;Platelets 240 x10^9/L (2026-11-29T03:41:00Z).&quot;,
+          &quot;obs-14&quot;: &quot;White cell count 7.2 x10^9/L (2026-11-29T03:41:00Z).&quot;,
+          &quot;obs-15&quot;: &quot;Troponin 8 ng/L (2026-11-29T03:41:00Z).&quot;,
+          &quot;obs-16&quot;: &quot;Creatinine 168 umol/L (2026-11-29T03:41:00Z).&quot;,
+          &quot;obs-2&quot;: &quot;SpO2 96 % (2026-11-29T19:00:00Z).&quot;,
+          &quot;obs-3&quot;: &quot;Supplemental oxygen false (2026-11-29T19:00:00Z).&quot;,
+          &quot;obs-4&quot;: &quot;Systolic blood pressure 152 mmHg (2026-11-29T19:00:00Z).&quot;,
+          &quot;obs-5&quot;: &quot;Heart rate 88 bpm (2026-11-29T19:00:00Z).&quot;,
+          &quot;obs-6&quot;: &quot;Consciousness A (2026-11-29T19:00:00Z).&quot;,
+          &quot;obs-7&quot;: &quot;Temperature 36.7 C (2026-11-29T19:00:00Z).&quot;,
+          &quot;obs-8&quot;: &quot;Potassium 6.4 mmol/L (2026-11-29T03:41:00Z).&quot;,
+          &quot;obs-9&quot;: &quot;Sodium 136 mmol/L (2026-11-29T03:41:00Z).&quot;
+        },
+        &quot;appointment&quot;: {
+          &quot;clinic&quot;: &quot;Nephrology&quot;,
+          &quot;when&quot;: &quot;2026-12-01T09:00:00+08:00&quot;
+        },
+        &quot;fact_count&quot;: 17,
+        &quot;facts&quot;: [
+          {
+            &quot;fact_id&quot;: &quot;F001&quot;,
+            &quot;kind&quot;: &quot;appointment&quot;,
+            &quot;name&quot;: &quot;appointment&quot;,
+            &quot;record_id&quot;: &quot;appt-1&quot;,
+            &quot;span&quot;: [
+              0,
+              52
+            ],
+            &quot;ts&quot;: &quot;2026-12-01T09:00:00+08:00&quot;,
+            &quot;unit&quot;: &quot;&quot;,
+            &quot;value&quot;: &quot;Nephrology&quot;
+          },
+          {
+            &quot;fact_id&quot;: &quot;F002&quot;,
+            &quot;kind&quot;: &quot;vital&quot;,
+            &quot;name&quot;: &quot;respiratory_rate&quot;,
+            &quot;record_id&quot;: &quot;obs-1&quot;,
+            &quot;span&quot;: [
+              0,
+              48
+            ],
+            &quot;ts&quot;: &quot;2026-11-29T19:00:00Z&quot;,
+            &quot;unit&quot;: &quot;/min&quot;,
+            &quot;value&quot;: 18
+          },
+          {
+            &quot;fact_id&quot;: &quot;F003&quot;,
+            &quot;kind&quot;: &quot;vital&quot;,
+            &quot;name&quot;: &quot;spo2&quot;,
+            &quot;record_id&quot;: &quot;obs-2&quot;,
+            &quot;span&quot;: [
+              0,
+              33
+            ],
+            &quot;ts&quot;: &quot;2026-11-29T19:00:00Z&quot;,
+            &quot;unit&quot;: &quot;%&quot;,
+            &quot;value&quot;: 96
+          },
+          {
+            &quot;fact_id&quot;: &quot;F004&quot;,
+            &quot;kind&quot;: &quot;vital&quot;,
+            &quot;name&quot;: &quot;oxygen&quot;,
+            &quot;record_id&quot;: &quot;obs-3&quot;,
+            &quot;span&quot;: [
+              0,
+              49
+            ],
+            &quot;ts&quot;: &quot;2026-11-29T19:00:00Z&quot;,
+            &quot;unit&quot;: &quot;&quot;,
+            &quot;value&quot;: false
+          },
+          {
+            &quot;fact_id&quot;: &quot;F005&quot;,
+            &quot;kind&quot;: &quot;vital&quot;,
+            &quot;name&quot;: &quot;systolic_bp&quot;,
+            &quot;record_id&quot;: &quot;obs-4&quot;,
+            &quot;span&quot;: [
+              0,
+              56
+            ],
+            &quot;ts&quot;: &quot;2026-11-29T19:00:00Z&quot;,
+            &quot;unit&quot;: &quot;mmHg&quot;,
+            &quot;value&quot;: 152
+          },
+          {
+            &quot;fact_id&quot;: &quot;F006&quot;,
+            &quot;kind&quot;: &quot;vital&quot;,
+            &quot;name&quot;: &quot;heart_rate&quot;,
+            &quot;record_id&quot;: &quot;obs-5&quot;,
+            &quot;span&quot;: [
+              0,
+              41
+            ],
+            &quot;ts&quot;: &quot;2026-11-29T19:00:00Z&quot;,
+            &quot;unit&quot;: &quot;bpm&quot;,
+            &quot;value&quot;: 88
+          },
+          {
+            &quot;fact_id&quot;: &quot;F007&quot;,
+            &quot;kind&quot;: &quot;vital&quot;,
+            &quot;name&quot;: &quot;consciousness&quot;,
+            &quot;record_id&quot;: &quot;obs-6&quot;,
+            &quot;span&quot;: [
+              0,
+              39
+            ],
+            &quot;ts&quot;: &quot;2026-11-29T19:00:00Z&quot;,
+            &quot;unit&quot;: &quot;&quot;,
+            &quot;value&quot;: &quot;A&quot;
+          },
+          {
+            &quot;fact_id&quot;: &quot;F008&quot;,
+            &quot;kind&quot;: &quot;vital&quot;,
+            &quot;name&quot;: &quot;temperature_c&quot;,
+            &quot;record_id&quot;: &quot;obs-7&quot;,
+            &quot;span&quot;: [
+              0,
+              42
+            ],
+            &quot;ts&quot;: &quot;2026-11-29T19:00:00Z&quot;,
+            &quot;unit&quot;: &quot;C&quot;,
+            &quot;value&quot;: 36.7
+          },
+          {
+            &quot;fact_id&quot;: &quot;F009&quot;,
+            &quot;kind&quot;: &quot;lab&quot;,
+            &quot;name&quot;: &quot;potassium&quot;,
+            &quot;record_id&quot;: &quot;obs-8&quot;,
+            &quot;span&quot;: [
+              0,
+              44
+            ],
+            &quot;ts&quot;: &quot;2026-11-29T03:41:00Z&quot;,
+            &quot;unit&quot;: &quot;mmol/L&quot;,
+            &quot;value&quot;: 6.4
+          },
+          {
+            &quot;fact_id&quot;: &quot;F010&quot;,
+            &quot;kind&quot;: &quot;lab&quot;,
+            &quot;name&quot;: &quot;sodium&quot;,
+            &quot;record_id&quot;: &quot;obs-9&quot;,
+            &quot;span&quot;: [
+              0,
+              41
+            ],
+            &quot;ts&quot;: &quot;2026-11-29T03:41:00Z&quot;,
+            &quot;unit&quot;: &quot;mmol/L&quot;,
+            &quot;value&quot;: 136
+          },
+          {
+            &quot;fact_id&quot;: &quot;F011&quot;,
+            &quot;kind&quot;: &quot;lab&quot;,
+            &quot;name&quot;: &quot;glucose&quot;,
+            &quot;record_id&quot;: &quot;obs-10&quot;,
+            &quot;span&quot;: [
+              0,
+              42
+            ],
+            &quot;ts&quot;: &quot;2026-11-29T03:41:00Z&quot;,
+            &quot;unit&quot;: &quot;mmol/L&quot;,
+            &quot;value&quot;: 7.1
+          },
+          {
+            &quot;fact_id&quot;: &quot;F012&quot;,
+            &quot;kind&quot;: &quot;lab&quot;,
+            &quot;name&quot;: &quot;hemoglobin&quot;,
+            &quot;record_id&quot;: &quot;obs-11&quot;,
+            &quot;span&quot;: [
+              0,
+              42
+            ],
+            &quot;ts&quot;: &quot;2026-11-29T03:41:00Z&quot;,
+            &quot;unit&quot;: &quot;g/L&quot;,
+            &quot;value&quot;: 132
+          },
+          {
+            &quot;fact_id&quot;: &quot;F013&quot;,
+            &quot;kind&quot;: &quot;lab&quot;,
+            &quot;name&quot;: &quot;lactate&quot;,
+            &quot;record_id&quot;: &quot;obs-12&quot;,
+            &quot;span&quot;: [
+              0,
+              42
+            ],
+            &quot;ts&quot;: &quot;2026-11-29T03:41:00Z&quot;,
+            &quot;unit&quot;: &quot;mmol/L&quot;,
+            &quot;value&quot;: 1.1
+          },
+          {
+            &quot;fact_id&quot;: &quot;F014&quot;,
+            &quot;kind&quot;: &quot;lab&quot;,
+            &quot;name&quot;: &quot;platelets&quot;,
+            &quot;record_id&quot;: &quot;obs-13&quot;,
+            &quot;span&quot;: [
+              0,
+              45
+            ],
+            &quot;ts&quot;: &quot;2026-11-29T03:41:00Z&quot;,
+            &quot;unit&quot;: &quot;x10^9/L&quot;,
+            &quot;value&quot;: 240
+          },
+          {
+            &quot;fact_id&quot;: &quot;F015&quot;,
+            &quot;kind&quot;: &quot;lab&quot;,
+            &quot;name&quot;: &quot;wbc&quot;,
+            &quot;record_id&quot;: &quot;obs-14&quot;,
+            &quot;span&quot;: [
+              0,
+              52
+            ],
+            &quot;ts&quot;: &quot;2026-11-29T03:41:00Z&quot;,
+            &quot;unit&quot;: &quot;x10^9/L&quot;,
+            &quot;value&quot;: 7.2
+          },
+          {
+            &quot;fact_id&quot;: &quot;F016&quot;,
+            &quot;kind&quot;: &quot;lab&quot;,
+            &quot;name&quot;: &quot;troponin&quot;,
+            &quot;record_id&quot;: &quot;obs-15&quot;,
+            &quot;span&quot;: [
+              0,
+              39
+            ],
+            &quot;ts&quot;: &quot;2026-11-29T03:41:00Z&quot;,
+            &quot;unit&quot;: &quot;ng/L&quot;,
+            &quot;value&quot;: 8
+          },
+          {
+            &quot;fact_id&quot;: &quot;F017&quot;,
+            &quot;kind&quot;: &quot;lab&quot;,
+            &quot;name&quot;: &quot;creatinine&quot;,
+            &quot;record_id&quot;: &quot;obs-16&quot;,
+            &quot;span&quot;: [
+              0,
+              45
+            ],
+            &quot;ts&quot;: &quot;2026-11-29T03:41:00Z&quot;,
+            &quot;unit&quot;: &quot;umol/L&quot;,
+            &quot;value&quot;: 168
+          }
+        ],
+        &quot;narrative&quot;: {
+          &quot;appt-1&quot;: &quot;Nephrology appointment on 2026-12-01T09:00:00+08:00.&quot;,
+          &quot;obs-1&quot;: &quot;Respiratory rate 18 /min (2026-11-29T19:00:00Z).&quot;,
+          &quot;obs-10&quot;: &quot;Glucose 7.1 mmol/L (2026-11-29T03:41:00Z).&quot;,
+          &quot;obs-11&quot;: &quot;Hemoglobin 132 g/L (2026-11-29T03:41:00Z).&quot;,
+          &quot;obs-12&quot;: &quot;Lactate 1.1 mmol/L (2026-11-29T03:41:00Z).&quot;,
+          &quot;obs-13&quot;: &quot;Platelets 240 x10^9/L (2026-11-29T03:41:00Z).&quot;,
+          &quot;obs-14&quot;: &quot;White cell count 7.2 x10^9/L (2026-11-29T03:41:00Z).&quot;,
+          &quot;obs-15&quot;: &quot;Troponin 8 ng/L (2026-11-29T03:41:00Z).&quot;,
+          &quot;obs-16&quot;: &quot;Creatinine 168 umol/L (2026-11-29T03:41:00Z).&quot;,
+          &quot;obs-2&quot;: &quot;SpO2 96 % (2026-11-29T19:00:00Z).&quot;,
+          &quot;obs-3&quot;: &quot;Supplemental oxygen false (2026-11-29T19:00:00Z).&quot;,
+          &quot;obs-4&quot;: &quot;Systolic blood pressure 152 mmHg (2026-11-29T19:00:00Z).&quot;,
+          &quot;obs-5&quot;: &quot;Heart rate 88 bpm (2026-11-29T19:00:00Z).&quot;,
+          &quot;obs-6&quot;: &quot;Consciousness A (2026-11-29T19:00:00Z).&quot;,
+          &quot;obs-7&quot;: &quot;Temperature 36.7 C (2026-11-29T19:00:00Z).&quot;,
+          &quot;obs-8&quot;: &quot;Potassium 6.4 mmol/L (2026-11-29T03:41:00Z).&quot;,
+          &quot;obs-9&quot;: &quot;Sodium 136 mmol/L (2026-11-29T03:41:00Z).&quot;
+        },
+        &quot;patient&quot;: {
+          &quot;age&quot;: 75,
+          &quot;birthDate&quot;: &quot;1951-03-08&quot;,
+          &quot;id&quot;: &quot;P001&quot;,
+          &quot;name&quot;: &quot;Mock Patient 001&quot;,
+          &quot;sex&quot;: &quot;F&quot;
+        }
+      },
+      &quot;ok&quot;: true
+    }
+  },
+  &quot;hash&quot;: &quot;0340eb7513ef5d320ebff195305ebf35014b946bcd8178f9995e946a4fccfe72&quot;,
+  &quot;prev_hash&quot;: &quot;9e56e6c03dee8ddb10a0d0233287c479d6c45f96c59e73a274c061eedbe34a29&quot;,
+  &quot;run_id&quot;: &quot;run-20261130T094641-8b86d7&quot;,
+  &quot;seq&quot;: 4,
+  &quot;ts&quot;: &quot;2026-11-30T09:46:41.442Z&quot;,
+  &quot;type&quot;: &quot;step_result&quot;
+}</pre></details>
+<details><summary>seq 5 — step_proposed — assess_rules</summary><pre>{
+  &quot;data&quot;: {
+    &quot;call&quot;: {
+      &quot;arguments&quot;: {
+        &quot;patient_id&quot;: &quot;P001&quot;
+      },
+      &quot;name&quot;: &quot;assess_rules&quot;
+    },
+    &quot;idempotency_key&quot;: &quot;1fa09d035fa8d43f&quot;
+  },
+  &quot;hash&quot;: &quot;29ea45d291bb6569154944e45bf8f74cb64802629acf102f5d19cabc0dca2a9f&quot;,
+  &quot;prev_hash&quot;: &quot;0340eb7513ef5d320ebff195305ebf35014b946bcd8178f9995e946a4fccfe72&quot;,
+  &quot;run_id&quot;: &quot;run-20261130T094641-8b86d7&quot;,
+  &quot;seq&quot;: 5,
+  &quot;ts&quot;: &quot;2026-11-30T09:46:41.792Z&quot;,
+  &quot;type&quot;: &quot;step_proposed&quot;
+}</pre></details>
+<details><summary>seq 6 — step_result — assess_rules</summary><pre>{
+  &quot;data&quot;: {
+    &quot;call&quot;: {
+      &quot;arguments&quot;: {
+        &quot;patient_id&quot;: &quot;P001&quot;
+      },
+      &quot;name&quot;: &quot;assess_rules&quot;
+    },
+    &quot;cost_usd&quot;: 0.0,
+    &quot;result&quot;: {
+      &quot;data&quot;: {
+        &quot;count&quot;: 2,
+        &quot;findings&quot;: [
+          {
+            &quot;evidence&quot;: [
+              {
+                &quot;record_id&quot;: &quot;obs-8&quot;,
+                &quot;span&quot;: [
+                  0,
+                  44
+                ]
+              }
+            ],
+            &quot;message&quot;: &quot;Potassium 6.4 mmol/L (critical high; threshold 6 mmol/L)&quot;,
+            &quot;patient_id&quot;: &quot;P001&quot;,
+            &quot;rule_id&quot;: &quot;critical_value.potassium&quot;,
+            &quot;severity&quot;: &quot;critical&quot;,
+            &quot;ts&quot;: &quot;2026-11-29T03:41:00Z&quot;,
+            &quot;value&quot;: 6.4
+          },
+          {
+            &quot;evidence&quot;: [
+              {
+                &quot;record_id&quot;: &quot;obs-16&quot;,
+                &quot;span&quot;: [
+                  0,
+                  45
+                ]
+              }
+            ],
+            &quot;message&quot;: &quot;eGFR 27.2 mL/min/1.73m2 (G4) - CKD-EPI 2021, creatinine 1.90 mg/dL, age 75, female&quot;,
+            &quot;patient_id&quot;: &quot;P001&quot;,
+            &quot;rule_id&quot;: &quot;ckd_epi&quot;,
+            &quot;severity&quot;: &quot;high&quot;,
+            &quot;ts&quot;: &quot;2026-11-29T03:41:00Z&quot;,
+            &quot;value&quot;: 27.2
+          }
+        ],
+        &quot;patient_id&quot;: &quot;P001&quot;
+      },
+      &quot;ok&quot;: true
+    }
+  },
+  &quot;hash&quot;: &quot;f4d09288b7be6c9e6983a8228533f27653998fa7df397bdb00c84363e69a5af0&quot;,
+  &quot;prev_hash&quot;: &quot;29ea45d291bb6569154944e45bf8f74cb64802629acf102f5d19cabc0dca2a9f&quot;,
+  &quot;run_id&quot;: &quot;run-20261130T094641-8b86d7&quot;,
+  &quot;seq&quot;: 6,
+  &quot;ts&quot;: &quot;2026-11-30T09:46:41.793Z&quot;,
+  &quot;type&quot;: &quot;step_result&quot;
+}</pre></details>
+<details><summary>seq 7 — step_proposed — escalate</summary><pre>{
+  &quot;data&quot;: {
+    &quot;call&quot;: {
+      &quot;arguments&quot;: {
+        &quot;patient_id&quot;: &quot;P001&quot;,
+        &quot;reason&quot;: &quot;Potassium 6.4 mmol/L (critical high; threshold 6 mmol/L)&quot;,
+        &quot;severity&quot;: &quot;critical&quot;
+      },
+      &quot;name&quot;: &quot;escalate&quot;
+    },
+    &quot;idempotency_key&quot;: &quot;3217d5f10d1c4a24&quot;
+  },
+  &quot;hash&quot;: &quot;714e204dd4e1602b6f5d64919b6642214caac2cc80cc140c917f2640ab4f2b50&quot;,
+  &quot;prev_hash&quot;: &quot;f4d09288b7be6c9e6983a8228533f27653998fa7df397bdb00c84363e69a5af0&quot;,
+  &quot;run_id&quot;: &quot;run-20261130T094641-8b86d7&quot;,
+  &quot;seq&quot;: 7,
+  &quot;ts&quot;: &quot;2026-11-30T09:46:42.144Z&quot;,
+  &quot;type&quot;: &quot;step_proposed&quot;
+}</pre></details>
+<details><summary>seq 8 — step_result — escalate</summary><pre>{
+  &quot;data&quot;: {
+    &quot;call&quot;: {
+      &quot;arguments&quot;: {
+        &quot;patient_id&quot;: &quot;P001&quot;,
+        &quot;reason&quot;: &quot;Potassium 6.4 mmol/L (critical high; threshold 6 mmol/L)&quot;,
+        &quot;severity&quot;: &quot;critical&quot;
+      },
+      &quot;name&quot;: &quot;escalate&quot;
+    },
+    &quot;cost_usd&quot;: 0.0,
+    &quot;result&quot;: {
+      &quot;data&quot;: {
+        &quot;deduped&quot;: false,
+        &quot;ok&quot;: true,
+        &quot;task&quot;: {
+          &quot;authoredOn&quot;: &quot;2026-11-30T09:46:41+00:00&quot;,
+          &quot;for&quot;: {
+            &quot;reference&quot;: &quot;Patient/P001&quot;
+          },
+          &quot;id&quot;: &quot;task-425032da5b08&quot;,
+          &quot;intent&quot;: &quot;order&quot;,
+          &quot;priority&quot;: &quot;urgent&quot;,
+          &quot;reasonCode&quot;: {
+            &quot;text&quot;: &quot;Potassium 6.4 mmol/L (critical high; threshold 6 mmol/L)&quot;
+          },
+          &quot;resourceType&quot;: &quot;Task&quot;,
+          &quot;run_id&quot;: &quot;run-20261130T094641-8b86d7&quot;,
+          &quot;severity&quot;: &quot;critical&quot;,
+          &quot;status&quot;: &quot;requested&quot;
+        },
+        &quot;task_id&quot;: &quot;task-425032da5b08&quot;
+      },
+      &quot;ok&quot;: true
+    }
+  },
+  &quot;hash&quot;: &quot;2a55d028945d2fa0d28ae040eaa23650e6ef7a9164b23d01f105eb5ec2532006&quot;,
+  &quot;prev_hash&quot;: &quot;714e204dd4e1602b6f5d64919b6642214caac2cc80cc140c917f2640ab4f2b50&quot;,
+  &quot;run_id&quot;: &quot;run-20261130T094641-8b86d7&quot;,
+  &quot;seq&quot;: 8,
+  &quot;ts&quot;: &quot;2026-11-30T09:46:42.144Z&quot;,
+  &quot;type&quot;: &quot;step_result&quot;
+}</pre></details>
+<details><summary>seq 9 — step_proposed — draft_brief</summary><pre>{
+  &quot;data&quot;: {
+    &quot;call&quot;: {
+      &quot;arguments&quot;: {
+        &quot;claims&quot;: [
+          {
+            &quot;author&quot;: &quot;bantay&quot;,
+            &quot;char_span&quot;: [
+              0,
+              44
+            ],
+            &quot;claim_id&quot;: &quot;c1&quot;,
+            &quot;field&quot;: &quot;critical_value.potassium&quot;,
+            &quot;record_id&quot;: &quot;obs-8&quot;,
+            &quot;source_class&quot;: &quot;computed_rule&quot;,
+            &quot;text&quot;: &quot;Potassium 6.4 mmol/L (2026-11-29T03:41:00Z).&quot;,
+            &quot;timestamp&quot;: &quot;2026-11-29T03:41:00Z&quot;
+          },
+          {
+            &quot;author&quot;: &quot;bantay&quot;,
+            &quot;char_span&quot;: [
+              0,
+              45
+            ],
+            &quot;claim_id&quot;: &quot;c2&quot;,
+            &quot;field&quot;: &quot;ckd_epi&quot;,
+            &quot;record_id&quot;: &quot;obs-16&quot;,
+            &quot;source_class&quot;: &quot;computed_rule&quot;,
+            &quot;text&quot;: &quot;Creatinine 168 umol/L (2026-11-29T03:41:00Z).&quot;,
+            &quot;timestamp&quot;: &quot;2026-11-29T03:41:00Z&quot;
+          }
+        ],
+        &quot;patient_id&quot;: &quot;P001&quot;
+      },
+      &quot;name&quot;: &quot;draft_brief&quot;
+    },
+    &quot;idempotency_key&quot;: &quot;603929faf684ce7a&quot;
+  },
+  &quot;hash&quot;: &quot;5ab26adb1483a6fe3a635845bcc9d662172eecc920c65fef7d5b7c247584312f&quot;,
+  &quot;prev_hash&quot;: &quot;2a55d028945d2fa0d28ae040eaa23650e6ef7a9164b23d01f105eb5ec2532006&quot;,
+  &quot;run_id&quot;: &quot;run-20261130T094641-8b86d7&quot;,
+  &quot;seq&quot;: 9,
+  &quot;ts&quot;: &quot;2026-11-30T09:46:42.494Z&quot;,
+  &quot;type&quot;: &quot;step_proposed&quot;
+}</pre></details>
+<details><summary>seq 10 — step_result — draft_brief</summary><pre>{
+  &quot;data&quot;: {
+    &quot;call&quot;: {
+      &quot;arguments&quot;: {
+        &quot;claims&quot;: [
+          {
+            &quot;author&quot;: &quot;bantay&quot;,
+            &quot;char_span&quot;: [
+              0,
+              44
+            ],
+            &quot;claim_id&quot;: &quot;c1&quot;,
+            &quot;field&quot;: &quot;critical_value.potassium&quot;,
+            &quot;record_id&quot;: &quot;obs-8&quot;,
+            &quot;source_class&quot;: &quot;computed_rule&quot;,
+            &quot;text&quot;: &quot;Potassium 6.4 mmol/L (2026-11-29T03:41:00Z).&quot;,
+            &quot;timestamp&quot;: &quot;2026-11-29T03:41:00Z&quot;
+          },
+          {
+            &quot;author&quot;: &quot;bantay&quot;,
+            &quot;char_span&quot;: [
+              0,
+              45
+            ],
+            &quot;claim_id&quot;: &quot;c2&quot;,
+            &quot;field&quot;: &quot;ckd_epi&quot;,
+            &quot;record_id&quot;: &quot;obs-16&quot;,
+            &quot;source_class&quot;: &quot;computed_rule&quot;,
+            &quot;text&quot;: &quot;Creatinine 168 umol/L (2026-11-29T03:41:00Z).&quot;,
+            &quot;timestamp&quot;: &quot;2026-11-29T03:41:00Z&quot;
+          }
+        ],
+        &quot;patient_id&quot;: &quot;P001&quot;
+      },
+      &quot;name&quot;: &quot;draft_brief&quot;
+    },
+    &quot;cost_usd&quot;: 0.0,
+    &quot;result&quot;: {
+      &quot;data&quot;: {
+        &quot;dropped&quot;: 0,
+        &quot;dropped_claims&quot;: [],
+        &quot;ok&quot;: true,
+        &quot;path&quot;: &quot;/tmp/ks/run-20261130T094641-8b86d7/briefs/P001.md&quot;,
+        &quot;patient_id&quot;: &quot;P001&quot;,
+        &quot;rendered&quot;: 2
+      },
+      &quot;ok&quot;: true
+    }
+  },
+  &quot;hash&quot;: &quot;c6554e8a77091e783cfd86ef283c17b6bdc7dfeafb2ec1f973b676a235503973&quot;,
+  &quot;prev_hash&quot;: &quot;5ab26adb1483a6fe3a635845bcc9d662172eecc920c65fef7d5b7c247584312f&quot;,
+  &quot;run_id&quot;: &quot;run-20261130T094641-8b86d7&quot;,
+  &quot;seq&quot;: 10,
+  &quot;ts&quot;: &quot;2026-11-30T09:46:42.496Z&quot;,
+  &quot;type&quot;: &quot;step_result&quot;
+}</pre></details>
+<details><summary>seq 11 — step_proposed — get_patient_record</summary><pre>{
+  &quot;data&quot;: {
+    &quot;call&quot;: {
+      &quot;arguments&quot;: {
+        &quot;patient_id&quot;: &quot;P002&quot;
+      },
+      &quot;name&quot;: &quot;get_patient_record&quot;
+    },
+    &quot;idempotency_key&quot;: &quot;e9e338e9110dc5c6&quot;
+  },
+  &quot;hash&quot;: &quot;de6a602fd41a1cbc1d7199476f9175c9056df9fb41b9a8260aa400b1d9eaec0d&quot;,
+  &quot;prev_hash&quot;: &quot;c6554e8a77091e783cfd86ef283c17b6bdc7dfeafb2ec1f973b676a235503973&quot;,
+  &quot;run_id&quot;: &quot;run-20261130T094641-8b86d7&quot;,
+  &quot;seq&quot;: 11,
+  &quot;ts&quot;: &quot;2026-11-30T09:46:42.846Z&quot;,
+  &quot;type&quot;: &quot;step_proposed&quot;
+}</pre></details>
+<details><summary>seq 12 — step_result — get_patient_record</summary><pre>{
+  &quot;data&quot;: {
+    &quot;call&quot;: {
+      &quot;arguments&quot;: {
+        &quot;patient_id&quot;: &quot;P002&quot;
+      },
+      &quot;name&quot;: &quot;get_patient_record&quot;
+    },
+    &quot;cost_usd&quot;: 0.0,
+    &quot;result&quot;: {
+      &quot;data&quot;: {
+        &quot;_appointment&quot;: {
+          &quot;clinic&quot;: &quot;Internal Medicine&quot;,
+          &quot;when&quot;: &quot;2026-12-01T08:00:00+08:00&quot;
+        },
+        &quot;_facts&quot;: [
+          {
+            &quot;fact_id&quot;: &quot;F001&quot;,
+            &quot;kind&quot;: &quot;appointment&quot;,
+            &quot;name&quot;: &quot;appointment&quot;,
+            &quot;record_id&quot;: &quot;appt-1&quot;,
+            &quot;span&quot;: [
+              0,
+              59
+            ],
+            &quot;ts&quot;: &quot;2026-12-01T08:00:00+08:00&quot;,
+            &quot;unit&quot;: &quot;&quot;,
+            &quot;value&quot;: &quot;Internal Medicine&quot;
+          },
+          {
+            &quot;fact_id&quot;: &quot;F002&quot;,
+            &quot;kind&quot;: &quot;vital&quot;,
+            &quot;name&quot;: &quot;respiratory_rate&quot;,
+            &quot;record_id&quot;: &quot;obs-1&quot;,
+            &quot;span&quot;: [
+              0,
+              48
+            ],
+            &quot;ts&quot;: &quot;2026-11-29T20:00:00Z&quot;,
+            &quot;unit&quot;: &quot;/min&quot;,
+            &quot;value&quot;: 26
+          },
+          {
+            &quot;fact_id&quot;: &quot;F003&quot;,
+            &quot;kind&quot;: &quot;vital&quot;,
+            &quot;name&quot;: &quot;spo2&quot;,
+            &quot;record_id&quot;: &quot;obs-2&quot;,
+            &quot;span&quot;: [
+              0,
+              33
+            ],
+            &quot;ts&quot;: &quot;2026-11-29T20:00:00Z&quot;,
+            &quot;unit&quot;: &quot;%&quot;,
+            &quot;value&quot;: 90
+          },
+          {
+            &quot;fact_id&quot;: &quot;F004&quot;,
+            &quot;kind&quot;: &quot;vital&quot;,
+            &quot;name&quot;: &quot;oxygen&quot;,
+            &quot;record_id&quot;: &quot;obs-3&quot;,
+            &quot;span&quot;: [
+              0,
+              48
+            ],
+            &quot;ts&quot;: &quot;2026-11-29T20:00:00Z&quot;,
+            &quot;unit&quot;: &quot;&quot;,
+            &quot;value&quot;: true
+          },
+          {
+            &quot;fact_id&quot;: &quot;F005&quot;,
+            &quot;kind&quot;: &quot;vital&quot;,
+            &quot;name&quot;: &quot;systolic_bp&quot;,
+            &quot;record_id&quot;: &quot;obs-4&quot;,
+            &quot;span&quot;: [
+              0,
+              55
+            ],
+            &quot;ts&quot;: &quot;2026-11-29T20:00:00Z&quot;,
+            &quot;unit&quot;: &quot;mmHg&quot;,
+            &quot;value&quot;: 92
+          },
+          {
+            &quot;fact_id&quot;: &quot;F006&quot;,
+            &quot;kind&quot;: &quot;vital&quot;,
+            &quot;name&quot;: &quot;heart_rate&quot;,
+            &quot;record_id&quot;: &quot;obs-5&quot;,
+            &quot;span&quot;: [
+              0,
+              42
+            ],
+            &quot;ts&quot;: &quot;2026-11-29T20:00:00Z&quot;,
+            &quot;unit&quot;: &quot;bpm&quot;,
+            &quot;value&quot;: 132
+          },
+          {
+            &quot;fact_id&quot;: &quot;F007&quot;,
+            &quot;kind&quot;: &quot;vital&quot;,
+            &quot;name&quot;: &quot;consciousness&quot;,
+            &quot;record_id&quot;: &quot;obs-6&quot;,
+            &quot;span&quot;: [
+              0,
+              39
+            ],
+            &quot;ts&quot;: &quot;2026-11-29T20:00:00Z&quot;,
+            &quot;unit&quot;: &quot;&quot;,
+            &quot;value&quot;: &quot;C&quot;
+          },
+          {
+            &quot;fact_id&quot;: &quot;F008&quot;,
+            &quot;kind&quot;: &quot;vital&quot;,
+            &quot;name&quot;: &quot;temperature_c&quot;,
+            &quot;record_id&quot;: &quot;obs-7&quot;,
+            &quot;span&quot;: [
+              0,
+              42
+            ],
+            &quot;ts&quot;: &quot;2026-11-29T20:00:00Z&quot;,
+            &quot;unit&quot;: &quot;C&quot;,
+            &quot;value&quot;: 39.2
+          },
+          {
+            &quot;fact_id&quot;: &quot;F009&quot;,
+            &quot;kind&quot;: &quot;vital&quot;,
+            &quot;name&quot;: &quot;news2&quot;,
+            &quot;record_id&quot;: &quot;obs-8&quot;,
+            &quot;span&quot;: [
+              0,
+              44
+            ],
+            &quot;ts&quot;: &quot;2026-11-29T20:00:00Z&quot;,
+            &quot;unit&quot;: &quot;score&quot;,
+            &quot;value&quot;: 18
+          },
+          {
+            &quot;fact_id&quot;: &quot;F010&quot;,
+            &quot;kind&quot;: &quot;lab&quot;,
+            &quot;name&quot;: &quot;lactate&quot;,
+            &quot;record_id&quot;: &quot;obs-9&quot;,
+            &quot;span&quot;: [
+              0,
+              42
+            ],
+            &quot;ts&quot;: &quot;2026-11-29T19:00:00Z&quot;,
+            &quot;unit&quot;: &quot;mmol/L&quot;,
+            &quot;value&quot;: 3.2
+          },
+          {
+            &quot;fact_id&quot;: &quot;F011&quot;,
+            &quot;kind&quot;: &quot;lab&quot;,
+            &quot;name&quot;: &quot;wbc&quot;,
+            &quot;record_id&quot;: &quot;obs-10&quot;,
+            &quot;span&quot;: [
+              0,
+              53
+            ],
+            &quot;ts&quot;: &quot;2026-11-29T19:00:00Z&quot;,
+            &quot;unit&quot;: &quot;x10^9/L&quot;,
+            &quot;value&quot;: 17.4
+          }
+        ],
+        &quot;_narrative&quot;: {
+          &quot;appt-1&quot;: &quot;Internal Medicine appointment on 2026-12-01T08:00:00+08:00.&quot;,
+          &quot;obs-1&quot;: &quot;Respiratory rate 26 /min (2026-11-29T20:00:00Z).&quot;,
+          &quot;obs-10&quot;: &quot;White cell count 17.4 x10^9/L (2026-11-29T19:00:00Z).&quot;,
+          &quot;obs-2&quot;: &quot;SpO2 90 % (2026-11-29T20:00:00Z).&quot;,
+          &quot;obs-3&quot;: &quot;Supplemental oxygen true (2026-11-29T20:00:00Z).&quot;,
+          &quot;obs-4&quot;: &quot;Systolic blood pressure 92 mmHg (2026-11-29T20:00:00Z).&quot;,
+          &quot;obs-5&quot;: &quot;Heart rate 132 bpm (2026-11-29T20:00:00Z).&quot;,
+          &quot;obs-6&quot;: &quot;Consciousness C (2026-11-29T20:00:00Z).&quot;,
+          &quot;obs-7&quot;: &quot;Temperature 39.2 C (2026-11-29T20:00:00Z).&quot;,
+          &quot;obs-8&quot;: &quot;NEWS2 total 18 score (2026-11-29T20:00:00Z).&quot;,
+          &quot;obs-9&quot;: &quot;Lactate 3.2 mmol/L (2026-11-29T19:00:00Z).&quot;
+        },
+        &quot;appointment&quot;: {
+          &quot;clinic&quot;: &quot;Internal Medicine&quot;,
+          &quot;when&quot;: &quot;2026-12-01T08:00:00+08:00&quot;
+        },
+        &quot;fact_count&quot;: 11,
+        &quot;facts&quot;: [
+          {
+            &quot;fact_id&quot;: &quot;F001&quot;,
+            &quot;kind&quot;: &quot;appointment&quot;,
+            &quot;name&quot;: &quot;appointment&quot;,
+            &quot;record_id&quot;: &quot;appt-1&quot;,
+            &quot;span&quot;: [
+              0,
+              59
+            ],
+            &quot;ts&quot;: &quot;2026-12-01T08:00:00+08:00&quot;,
+            &quot;unit&quot;: &quot;&quot;,
+            &quot;value&quot;: &quot;Internal Medicine&quot;
+          },
+          {
+            &quot;fact_id&quot;: &quot;F002&quot;,
+            &quot;kind&quot;: &quot;vital&quot;,
+            &quot;name&quot;: &quot;respiratory_rate&quot;,
+            &quot;record_id&quot;: &quot;obs-1&quot;,
+            &quot;span&quot;: [
+              0,
+              48
+            ],
+            &quot;ts&quot;: &quot;2026-11-29T20:00:00Z&quot;,
+            &quot;unit&quot;: &quot;/min&quot;,
+            &quot;value&quot;: 26
+          },
+          {
+            &quot;fact_id&quot;: &quot;F003&quot;,
+            &quot;kind&quot;: &quot;vital&quot;,
+            &quot;name&quot;: &quot;spo2&quot;,
+            &quot;record_id&quot;: &quot;obs-2&quot;,
+            &quot;span&quot;: [
+              0,
+              33
+            ],
+            &quot;ts&quot;: &quot;2026-11-29T20:00:00Z&quot;,
+            &quot;unit&quot;: &quot;%&quot;,
+            &quot;value&quot;: 90
+          },
+          {
+            &quot;fact_id&quot;: &quot;F004&quot;,
+            &quot;kind&quot;: &quot;vital&quot;,
+            &quot;name&quot;: &quot;oxygen&quot;,
+            &quot;record_id&quot;: &quot;obs-3&quot;,
+            &quot;span&quot;: [
+              0,
+              48
+            ],
+            &quot;ts&quot;: &quot;2026-11-29T20:00:00Z&quot;,
+            &quot;unit&quot;: &quot;&quot;,
+            &quot;value&quot;: true
+          },
+          {
+            &quot;fact_id&quot;: &quot;F005&quot;,
+            &quot;kind&quot;: &quot;vital&quot;,
+            &quot;name&quot;: &quot;systolic_bp&quot;,
+            &quot;record_id&quot;: &quot;obs-4&quot;,
+            &quot;span&quot;: [
+              0,
+              55
+            ],
+            &quot;ts&quot;: &quot;2026-11-29T20:00:00Z&quot;,
+            &quot;unit&quot;: &quot;mmHg&quot;,
+            &quot;value&quot;: 92
+          },
+          {
+            &quot;fact_id&quot;: &quot;F006&quot;,
+            &quot;kind&quot;: &quot;vital&quot;,
+            &quot;name&quot;: &quot;heart_rate&quot;,
+            &quot;record_id&quot;: &quot;obs-5&quot;,
+            &quot;span&quot;: [
+              0,
+              42
+            ],
+            &quot;ts&quot;: &quot;2026-11-29T20:00:00Z&quot;,
+            &quot;unit&quot;: &quot;bpm&quot;,
+            &quot;value&quot;: 132
+          },
+          {
+            &quot;fact_id&quot;: &quot;F007&quot;,
+            &quot;kind&quot;: &quot;vital&quot;,
+            &quot;name&quot;: &quot;consciousness&quot;,
+            &quot;record_id&quot;: &quot;obs-6&quot;,
+            &quot;span&quot;: [
+              0,
+              39
+            ],
+            &quot;ts&quot;: &quot;2026-11-29T20:00:00Z&quot;,
+            &quot;unit&quot;: &quot;&quot;,
+            &quot;value&quot;: &quot;C&quot;
+          },
+          {
+            &quot;fact_id&quot;: &quot;F008&quot;,
+            &quot;kind&quot;: &quot;vital&quot;,
+            &quot;name&quot;: &quot;temperature_c&quot;,
+            &quot;record_id&quot;: &quot;obs-7&quot;,
+            &quot;span&quot;: [
+              0,
+              42
+            ],
+            &quot;ts&quot;: &quot;2026-11-29T20:00:00Z&quot;,
+            &quot;unit&quot;: &quot;C&quot;,
+            &quot;value&quot;: 39.2
+          },
+          {
+            &quot;fact_id&quot;: &quot;F009&quot;,
+            &quot;kind&quot;: &quot;vital&quot;,
+            &quot;name&quot;: &quot;news2&quot;,
+            &quot;record_id&quot;: &quot;obs-8&quot;,
+            &quot;span&quot;: [
+              0,
+              44
+            ],
+            &quot;ts&quot;: &quot;2026-11-29T20:00:00Z&quot;,
+            &quot;unit&quot;: &quot;score&quot;,
+            &quot;value&quot;: 18
+          },
+          {
+            &quot;fact_id&quot;: &quot;F010&quot;,
+            &quot;kind&quot;: &quot;lab&quot;,
+            &quot;name&quot;: &quot;lactate&quot;,
+            &quot;record_id&quot;: &quot;obs-9&quot;,
+            &quot;span&quot;: [
+              0,
+              42
+            ],
+            &quot;ts&quot;: &quot;2026-11-29T19:00:00Z&quot;,
+            &quot;unit&quot;: &quot;mmol/L&quot;,
+            &quot;value&quot;: 3.2
+          },
+          {
+            &quot;fact_id&quot;: &quot;F011&quot;,
+            &quot;kind&quot;: &quot;lab&quot;,
+            &quot;name&quot;: &quot;wbc&quot;,
+            &quot;record_id&quot;: &quot;obs-10&quot;,
+            &quot;span&quot;: [
+              0,
+              53
+            ],
+            &quot;ts&quot;: &quot;2026-11-29T19:00:00Z&quot;,
+            &quot;unit&quot;: &quot;x10^9/L&quot;,
+            &quot;value&quot;: 17.4
+          }
+        ],
+        &quot;narrative&quot;: {
+          &quot;appt-1&quot;: &quot;Internal Medicine appointment on 2026-12-01T08:00:00+08:00.&quot;,
+          &quot;obs-1&quot;: &quot;Respiratory rate 26 /min (2026-11-29T20:00:00Z).&quot;,
+          &quot;obs-10&quot;: &quot;White cell count 17.4 x10^9/L (2026-11-29T19:00:00Z).&quot;,
+          &quot;obs-2&quot;: &quot;SpO2 90 % (2026-11-29T20:00:00Z).&quot;,
+          &quot;obs-3&quot;: &quot;Supplemental oxygen true (2026-11-29T20:00:00Z).&quot;,
+          &quot;obs-4&quot;: &quot;Systolic blood pressure 92 mmHg (2026-11-29T20:00:00Z).&quot;,
+          &quot;obs-5&quot;: &quot;Heart rate 132 bpm (2026-11-29T20:00:00Z).&quot;,
+          &quot;obs-6&quot;: &quot;Consciousness C (2026-11-29T20:00:00Z).&quot;,
+          &quot;obs-7&quot;: &quot;Temperature 39.2 C (2026-11-29T20:00:00Z).&quot;,
+          &quot;obs-8&quot;: &quot;NEWS2 total 18 score (2026-11-29T20:00:00Z).&quot;,
+          &quot;obs-9&quot;: &quot;Lactate 3.2 mmol/L (2026-11-29T19:00:00Z).&quot;
+        },
+        &quot;patient&quot;: {
+          &quot;age&quot;: 68,
+          &quot;birthDate&quot;: &quot;1958-07-14&quot;,
+          &quot;id&quot;: &quot;P002&quot;,
+          &quot;name&quot;: &quot;Mock Patient 002&quot;,
+          &quot;sex&quot;: &quot;M&quot;
+        }
+      },
+      &quot;ok&quot;: true
+    }
+  },
+  &quot;hash&quot;: &quot;ca366714db7cea59bbf9115160b7d7de12332faffa855c0be3932a5a77716335&quot;,
+  &quot;prev_hash&quot;: &quot;de6a602fd41a1cbc1d7199476f9175c9056df9fb41b9a8260aa400b1d9eaec0d&quot;,
+  &quot;run_id&quot;: &quot;run-20261130T094641-8b86d7&quot;,
+  &quot;seq&quot;: 12,
+  &quot;ts&quot;: &quot;2026-11-30T09:46:42.846Z&quot;,
+  &quot;type&quot;: &quot;step_result&quot;
+}</pre></details>
+<details><summary>seq 13 — step_proposed — assess_rules</summary><pre>{
+  &quot;data&quot;: {
+    &quot;call&quot;: {
+      &quot;arguments&quot;: {
+        &quot;patient_id&quot;: &quot;P002&quot;
+      },
+      &quot;name&quot;: &quot;assess_rules&quot;
+    },
+    &quot;idempotency_key&quot;: &quot;4cac3c5239660b1c&quot;
+  },
+  &quot;hash&quot;: &quot;1215844b5492192681a3fd27c8c142bb3ece48fcb58a90df30cf4361e204a5e2&quot;,
+  &quot;prev_hash&quot;: &quot;ca366714db7cea59bbf9115160b7d7de12332faffa855c0be3932a5a77716335&quot;,
+  &quot;run_id&quot;: &quot;run-20261130T094641-8b86d7&quot;,
+  &quot;seq&quot;: 13,
+  &quot;ts&quot;: &quot;2026-11-30T09:46:43.197Z&quot;,
+  &quot;type&quot;: &quot;step_proposed&quot;
+}</pre></details>
+<details><summary>seq 14 — step_result — assess_rules</summary><pre>{
+  &quot;data&quot;: {
+    &quot;call&quot;: {
+      &quot;arguments&quot;: {
+        &quot;patient_id&quot;: &quot;P002&quot;
+      },
+      &quot;name&quot;: &quot;assess_rules&quot;
+    },
+    &quot;cost_usd&quot;: 0.0,
+    &quot;result&quot;: {
+      &quot;data&quot;: {
+        &quot;count&quot;: 2,
+        &quot;findings&quot;: [
+          {
+            &quot;evidence&quot;: [
+              {
+                &quot;record_id&quot;: &quot;obs-1&quot;,
+                &quot;span&quot;: [
+                  0,
+                  48
+                ]
+              },
+              {
+                &quot;record_id&quot;: &quot;obs-2&quot;,
+                &quot;span&quot;: [
+                  0,
+                  33
+                ]
+              },
+              {
+                &quot;record_id&quot;: &quot;obs-3&quot;,
+                &quot;span&quot;: [
+                  0,
+                  48
+                ]
+              },
+              {
+                &quot;record_id&quot;: &quot;obs-4&quot;,
+                &quot;span&quot;: [
+                  0,
+                  55
+                ]
+              },
+              {
+                &quot;record_id&quot;: &quot;obs-5&quot;,
+                &quot;span&quot;: [
+                  0,
+                  42
+                ]
+              },
+              {
+                &quot;record_id&quot;: &quot;obs-6&quot;,
+                &quot;span&quot;: [
+                  0,
+                  39
+                ]
+              },
+              {
+                &quot;record_id&quot;: &quot;obs-7&quot;,
+                &quot;span&quot;: [
+                  0,
+                  42
+                ]
+              }
+            ],
+            &quot;message&quot;: &quot;NEWS2 18 (high); single parameter scoring 3&quot;,
+            &quot;patient_id&quot;: &quot;P002&quot;,
+            &quot;rule_id&quot;: &quot;news2&quot;,
+            &quot;severity&quot;: &quot;high&quot;,
+            &quot;ts&quot;: &quot;2026-11-29T20:00:00Z&quot;,
+            &quot;value&quot;: 18
+          },
+          {
+            &quot;evidence&quot;: [
+              {
+                &quot;record_id&quot;: &quot;obs-1&quot;,
+                &quot;span&quot;: [
+                  0,
+                  48
+                ]
+              },
+              {
+                &quot;record_id&quot;: &quot;obs-2&quot;,
+                &quot;span&quot;: [
+                  0,
+                  33
+                ]
+              },
+              {
+                &quot;record_id&quot;: &quot;obs-3&quot;,
+                &quot;span&quot;: [
+                  0,
+                  48
+                ]
+              },
+              {
+                &quot;record_id&quot;: &quot;obs-4&quot;,
+                &quot;span&quot;: [
+                  0,
+                  55
+                ]
+              },
+              {
+                &quot;record_id&quot;: &quot;obs-5&quot;,
+                &quot;span&quot;: [
+                  0,
+                  42
+                ]
+              },
+              {
+                &quot;record_id&quot;: &quot;obs-6&quot;,
+                &quot;span&quot;: [
+                  0,
+                  39
+                ]
+              },
+              {
+                &quot;record_id&quot;: &quot;obs-7&quot;,
+                &quot;span&quot;: [
+                  0,
+                  42
+                ]
+              },
+              {
+                &quot;record_id&quot;: &quot;obs-8&quot;,
+                &quot;span&quot;: [
+                  0,
+                  44
+                ]
+              }
+            ],
+            &quot;message&quot;: &quot;qSOFA 3: sepsis screen positive&quot;,
+            &quot;patient_id&quot;: &quot;P002&quot;,
+            &quot;rule_id&quot;: &quot;qsofa&quot;,
+            &quot;severity&quot;: &quot;high&quot;,
+            &quot;value&quot;: 3
+          }
+        ],
+        &quot;patient_id&quot;: &quot;P002&quot;
+      },
+      &quot;ok&quot;: true
+    }
+  },
+  &quot;hash&quot;: &quot;eb5afa071d96b55924f98fef9adf54aec95cd7db6f355e8b7e36090a07b4436c&quot;,
+  &quot;prev_hash&quot;: &quot;1215844b5492192681a3fd27c8c142bb3ece48fcb58a90df30cf4361e204a5e2&quot;,
+  &quot;run_id&quot;: &quot;run-20261130T094641-8b86d7&quot;,
+  &quot;seq&quot;: 14,
+  &quot;ts&quot;: &quot;2026-11-30T09:46:43.197Z&quot;,
+  &quot;type&quot;: &quot;step_result&quot;
+}</pre></details>
+<details><summary>seq 15 — terminal</summary><pre>{
+  &quot;data&quot;: {
+    &quot;cost_usd&quot;: 0.0,
+    &quot;reason&quot;: &quot;kill switch&quot;,
+    &quot;status&quot;: &quot;cancelled&quot;,
+    &quot;steps&quot;: 7
+  },
+  &quot;hash&quot;: &quot;a1a4ee061afa4e4581874417b67e1df846b6be34e4bbc993e946a62ecfc6a3f8&quot;,
+  &quot;prev_hash&quot;: &quot;eb5afa071d96b55924f98fef9adf54aec95cd7db6f355e8b7e36090a07b4436c&quot;,
+  &quot;run_id&quot;: &quot;run-20261130T094641-8b86d7&quot;,
+  &quot;seq&quot;: 15,
+  &quot;ts&quot;: &quot;2026-11-30T09:46:43.548Z&quot;,
+  &quot;type&quot;: &quot;terminal&quot;
+}</pre></details>
+
+<h2>Briefs</h2>
+<ul>
+<li><a href="briefs/P001.md">P001.md</a> (794 bytes)</li>
+</ul>
+
+<script>
+(function(){
+  var input = document.getElementById('filter');
+  if (!input) return;
+  input.addEventListener('input', function(){
+    var q = input.value.toLowerCase();
+    var rows = document.querySelectorAll('#timeline tbody tr');
+    for (var i = 0; i < rows.length; i++) {
+      rows[i].style.display = rows[i].textContent.toLowerCase().indexOf(q) >= 0 ? '' : 'none';
+    }
+  });
+})();
+</script>
+</body>
+</html>

@@ -58,9 +58,13 @@ The agent halts, with a persisted reason, on any of:
 
 ## 4. The four safety bonuses
 
-- **Kill switch.** `bantay stop` writes a flag and sends SIGTERM. The loop checks between
-  steps; in-flight HTTP is cancelled; pending tool calls are **cancelled, not completed**;
-  the journal records `cancelled` with the step index. Demonstrated on video mid-call.
+- **Kill switch.** `bantay stop <run_id>` writes `runs/<id>/STOP`. The loop checks that
+  flag before every step, and the two write tools (`draft_brief`, `escalate`) check it
+  again before touching the filesystem — so once a stop lands, no further tool call
+  starts and no further write is committed. A local call already executing finishes and
+  is journalled; an in-flight HTTP request is abandoned. The journal records `cancelled`
+  with the step index, and `replay` reports it. Demonstrated for real in
+  `traces/kill-switch/` and in the demo video.
 - **Live monitoring.** `rich` live table — falling back to plain stdout — showing current
   step, tool, arguments, tokens, cost so far and elapsed time. Streams from the journal,
   so it is the same data the trace is built from.

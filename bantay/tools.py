@@ -245,6 +245,9 @@ def _search_records(ctx: Context, query: str, limit: int = 5) -> dict:
 
 
 def _draft_brief(ctx: Context, patient_id: str, claims: list[dict]) -> dict:
+    if ctx.policy.kill_flag():
+        return {"ok": False, "error": {"code": "cancelled",
+                                       "message": "kill switch: write refused", "retryable": False}}
     from . import brief, rules
     b = ctx.bundle(patient_id)
     findings = rules.assess(b, ctx.now)
@@ -265,6 +268,9 @@ def _draft_brief(ctx: Context, patient_id: str, claims: list[dict]) -> dict:
 
 
 def _escalate(ctx: Context, patient_id: str, reason: str, severity: str) -> dict:
+    if ctx.policy.kill_flag():
+        return {"ok": False, "error": {"code": "cancelled",
+                                       "message": "kill switch: write refused", "retryable": False}}
     task = {
         "resourceType": "Task",
         "status": "requested",
