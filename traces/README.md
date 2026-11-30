@@ -2,7 +2,7 @@
 
 Committed real runs, one directory per `run_id`, plus the trap pack results.
 
-`run-20261130T090000-82ad75/` is the run quoted in the README:
+`run-20261130T090000-32ed97/` is the run quoted in the README:
 
 - `journal.jsonl` — append-only, hash-chained; `python bantay.py verify <run_id>` recomputes it.
 - `briefs/*.md` — seven pre-clinic briefs, every line citing a record id and span.

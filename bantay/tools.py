@@ -338,8 +338,9 @@ def _draft_brief(ctx: Context, patient_id: str, claims: list[dict]) -> dict:
     from . import brief, rules
     b = ctx.bundle(patient_id)
     findings = rules.assess(b, ctx.now)
+    prior = _get_prior_brief(ctx, patient_id).get("brief")
     try:
-        markdown, report = brief.render_brief(b, claims, findings)
+        markdown, report = brief.render_brief(b, claims, findings, prev_brief=prior)
     except ValueError as exc:
         return {"ok": False, "error": {"code": "blocked_dosing", "message": str(exc), "retryable": False}}
     ok, hits = ctx.policy.text_allowed(markdown)

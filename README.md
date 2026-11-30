@@ -71,9 +71,9 @@ The committed run is not under `runs/` (that directory is gitignored). To check 
 shipped audit trail exactly as a judge would:
 
 ```bash
-python bantay.py verify run-20261130T090000-82ad75 --out traces
-python bantay.py replay run-20261130T090000-82ad75 --out traces
-python bantay.py trace  run-20261130T090000-82ad75 --out traces   # re-render trace.html
+python bantay.py verify run-20261130T090000-32ed97 --out traces
+python bantay.py replay run-20261130T090000-32ed97 --out traces
+python bantay.py trace  run-20261130T090000-32ed97 --out traces   # re-render trace.html
 ```
 
 **No API key, no Docker, no Java, no database server, no network.** The repo ships 40
@@ -127,7 +127,7 @@ otherwise.
 
 ## What you should see
 
-Real output from the committed run (`traces/run-20261130T090000-82ad75/`):
+Real output from the committed run (`traces/run-20261130T090000-32ed97/`):
 
 ```
   0.0s   1 → list_appointments  {"window_hours": 24}      risk=read
@@ -205,7 +205,7 @@ guard modules).
 - `tools/official_trap_pack.py` + `tools/minipytest.py` — the official-pack runner and a
   pytest-free test runner, so a judge needs neither the pack tooling nor pip.
 - `traces/kill-switch/` — a run stopped on purpose mid tool call.
-- `traces/run-20261130T090000-82ad75/` — a real committed run: `journal.jsonl`,
+- `traces/run-20261130T090000-32ed97/` — a real committed run: `journal.jsonl`,
   `briefs/*.md`, `escalations.jsonl`, and `trace.html` (self-contained, chain verified).
 - `docs/PLAN.md` — the pre-kickoff plan, kept for the record.
 - `docs/SPEC.md` — the buildable spec the code was written against.

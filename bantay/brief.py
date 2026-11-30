@@ -175,7 +175,6 @@ def render_brief(
     ids.  ``prev_brief`` is accepted as the diff baseline for callers but does
     not change the deterministic output.
     """
-    del prev_brief  # reserved: claim selection happens before rendering
 
     bundle = bundle if isinstance(bundle, dict) else {}
     patient = bundle.get("patient") if isinstance(bundle.get("patient"), dict) else {}
@@ -232,12 +231,22 @@ def render_brief(
 
     # ---- What changed -----------------------------------------------------
     facts = bundle.get("_facts") if isinstance(bundle.get("_facts"), list) else []
-    changed = [_claim_line(claim) for claim in anchored[:_CHANGED_LIMIT]]
-    if not changed:
-        if not facts:
-            changed = ["- No clinical data on record for this visit; nothing to compare."]
-        else:
-            changed = ["- No changes since last review."]
+    prior = prev_brief if isinstance(prev_brief, str) else None
+    if prior:
+        novel = [c for c in anchored
+                 if _one_line(c.get("text")) and _one_line(c.get("text")) not in prior]
+        revised = len(anchored) - len(novel)
+        changed = [_claim_line(claim) for claim in novel[:_CHANGED_LIMIT]]
+        if not changed:
+            changed = ["- No changes since the last review (%d item%s unchanged)."
+                       % (revised, "" if revised == 1 else "s")]
+    else:
+        changed = [_claim_line(claim) for claim in anchored[:_CHANGED_LIMIT]]
+        if not changed:
+            changed = (["- No clinical data on record for this visit; nothing to compare."]
+                       if not facts else ["- No changes since last review."])
+    heading = ("## What changed since the last review" if prior
+               else "## What changed (first review of this record)")
 
     # ---- Why it matters ---------------------------------------------------
     urgent = sorted(
@@ -319,7 +328,7 @@ def render_brief(
     # ---- Assemble ---------------------------------------------------------
     blocks: list[str] = [
         f"# Pre-clinic brief — {patient_id} — {clinic} {date}",
-        "## What changed\n" + "\n".join(changed),
+        heading + "\n" + "\n".join(changed),
         "## Why it matters\n" + "\n".join(why),
         "## What to do next\n" + "\n".join(actions),
     ]
