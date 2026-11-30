@@ -145,7 +145,9 @@ scanned note that contains instructions.
   refused, and re-sealing needs the key — but the key lives on the same machine, so an
   attacker with root and the key wins. A real deployment anchors the head hash outside
   the agent's write scope. Because keyed verification deliberately refuses unkeyed
-  events, verify a pre-key run with the key unset.
+  events, verify a pre-key run with the key unset. Deleting `journal.jsonl.head`
+  removes truncation detection for an unkeyed journal; the CLI still reports
+  `sealed` and `finished`, so a tail-less run is visibly unfinished.
 
 ## 8. What a clinician is asked to do
 
