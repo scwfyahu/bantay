@@ -1,6 +1,6 @@
 # tests
 
-`python bantay.py test` — 49 tests on a bare Python 3.12, no pytest, no pip, no network,
+`python bantay.py test` — 51 tests on a bare Python 3.12, no pytest, no pip, no network,
 under two seconds. `python -m pytest tests/ -q` works too if you have pytest.
 
 | file | covers |
@@ -15,6 +15,7 @@ under two seconds. `python -m pytest tests/ -q` works too if you have pytest.
 | `test_loop.py` | end-to-end mock run, gate is the last proposal, dry-run writes no Task |
 | `test_trap_pack.py` | the ten local adversarial cases below |
 | `test_official_trap_pack.py` | the official-pack runner, including base64 payload decoding |
+| `test_live_llm.py` | the live model path against a stub `/chat/completions` endpoint, and the egress refusal |
 
 ## Trap pack
 

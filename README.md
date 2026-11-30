@@ -81,6 +81,23 @@ python bantay.py run --live
 Cost of one full panel sweep: **$0.00** in mock mode, **$0.00–0.21** live on Gemini's
 free tier. This README will be corrected if measurement disagrees.
 
+## Where the model is
+
+The agent has two planners behind one interface:
+
+- **`--mock` (default, and what judges run):** a deterministic policy that calls the same
+  tools in the same loop, with zero keys and zero network. This exists so a stranger can
+  reproduce the run in one command, and so the committed trace is stable.
+- **`--live`:** an OpenAI-compatible endpoint chooses the tool calls. Same loop, same
+  policy engine, same journal — only the decision source changes. The adapter is tested
+  against a stub endpoint that speaks `/chat/completions` (`tests/test_live_llm.py`), so
+  the transport, tool dispatch and egress allowlist are exercised without a real key.
+  A real endpoint has not been run from this repo yet.
+
+So: is there an LLM inside? Yes, behind `--live`. Is it what wrote the demo trace? No —
+the demo is the deterministic planner, and the README says so rather than implying
+otherwise.
+
 ## What you should see
 
 Real output from the committed run (`traces/run-20261130T092732-d6842d/`):
@@ -151,7 +168,7 @@ Everything above is implemented and tested — this is not a plan.
   rules, brief renderer, TUI, live monitor and trace viewer (~2,600 lines).
 - `data/` — 40 synthetic patients (`seed.py` regenerates them byte-identically), cohort
   outcomes and Metro Manila facilities.
-- `tests/` — 49 tests: rules, stats, journal tampering, allowlist/schema rejection, the
+- `tests/` — 51 tests: rules, stats, journal tampering, allowlist/schema rejection, the
   dosing block, brief anchoring, the mock run end-to-end, and the trap pack.
 - `tools/demo_video.py` — renders the demo from `traces/`; no footage is stored or faked.
 - `tools/official_trap_pack.py` + `tools/minipytest.py` — the official-pack runner and a
@@ -167,7 +184,7 @@ Everything above is implemented and tested — this is not a plan.
 |---|---|
 | Public repo, OSI-approved licence | MIT, `LICENSE`; https://github.com/scwfyahu/bantay |
 | Demo ≤3 min, one unattended run, trigger to result | [`demo/bantay-demo.mp4`](demo/bantay-demo.mp4) (1:45) |
-| Runs in <15 min from the README, no keys | `python bantay.py run --mock` — one command, under a second; `python bantay.py test` runs the 49 tests with no pytest install |
+| Runs in <15 min from the README, no keys | `python bantay.py run --mock` — one command, under a second; `python bantay.py test` runs the 51 tests with no pytest install |
 | `.env.example`, no secrets | [`.env.example`](.env.example); history scanned clean |
 | It acts through real tools | 11 tools; `escalate` writes FHIR `Task`s to `escalations.jsonl` |
 | Trace of what it saw, decided, called | `traces/<run_id>/journal.jsonl` + `trace.html` |
