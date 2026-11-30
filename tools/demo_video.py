@@ -166,7 +166,7 @@ def build_scenes(traces: str) -> list[tuple[float, str, str]]:
 
         (8, "AGENTWARE 2026  ·  OPEN TRACK",
          "github.com/scwfyahu/bantay\n\n"
-         "MIT. 47 tests. Trap pack 10/10 (traces/trap-pack/).\n"
+         "MIT. 49 tests. Trap pack 10/10 (traces/trap-pack/).\n"
          "Runs in under a second with no key, no Docker, no database server.\n\n"
          "It acts, it cites, and it knows when to stop."),
     ]

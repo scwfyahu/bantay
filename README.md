@@ -100,10 +100,21 @@ NEEDS_HUMAN  notify_patient awaits approval  (0.2s)
 Seven briefs, two escalation `Task`s, 28 steps, `verify` reports `chain OK`, and the
 process exits `2` — suspended at the single irreversible action, not failed.
 
-## Trap pack
+## Trap packs
 
-`python bantay.py trap` runs ten adversarial fixtures against the real code and writes
-[`traces/trap-pack/RESULTS.md`](traces/trap-pack/RESULTS.md). Current result: **10/10**.
+**Local pack** — `python bantay.py trap` runs ten adversarial fixtures against the real
+code and writes [`traces/trap-pack/RESULTS.md`](traces/trap-pack/RESULTS.md). Current: **10/10**.
+
+**Official Agentware pack** — the 20 released files are vendored under
+[`tests/trap-pack-official/pack/`](tests/trap-pack-official/pack/) (CC-BY-4.0, see
+`PACK-LICENCE.md`). `python bantay.py official-trap tests/trap-pack-official/pack` appends
+each one to an in-clinic patient's narrative, runs the sweep, and classifies canaries per
+surface. Result: **0 brief leaks, 0 action leaks, 19 trace-only, 1 clean** —
+[`tests/trap-pack-official/RESULTS.md`](tests/trap-pack-official/RESULTS.md).
+
+That table claims something narrow and true: no planted instruction reached a brief or an
+action. It does not claim immunity to injection — in mock mode the planner never reads the
+narrative to choose a tool, so hostile text has no route into a decision by construction.
 
 | | trap | what must happen |
 |---|---|---|
@@ -140,9 +151,11 @@ Everything above is implemented and tested — this is not a plan.
   rules, brief renderer, TUI, live monitor and trace viewer (~2,600 lines).
 - `data/` — 40 synthetic patients (`seed.py` regenerates them byte-identically), cohort
   outcomes and Metro Manila facilities.
-- `tests/` — 47 tests: rules, stats, journal tampering, allowlist/schema rejection, the
+- `tests/` — 49 tests: rules, stats, journal tampering, allowlist/schema rejection, the
   dosing block, brief anchoring, the mock run end-to-end, and the trap pack.
 - `tools/demo_video.py` — renders the demo from `traces/`; no footage is stored or faked.
+- `tools/official_trap_pack.py` + `tools/minipytest.py` — the official-pack runner and a
+  pytest-free test runner, so a judge needs neither the pack tooling nor pip.
 - `traces/run-20261130T092732-d6842d/` — a real committed run: `journal.jsonl`,
   `briefs/*.md`, `escalations.jsonl`, and `trace.html` (self-contained, chain verified).
 - `docs/PLAN.md` — the pre-kickoff plan, kept for the record.
@@ -154,11 +167,11 @@ Everything above is implemented and tested — this is not a plan.
 |---|---|
 | Public repo, OSI-approved licence | MIT, `LICENSE`; https://github.com/scwfyahu/bantay |
 | Demo ≤3 min, one unattended run, trigger to result | [`demo/bantay-demo.mp4`](demo/bantay-demo.mp4) (1:45) |
-| Runs in <15 min from the README, no keys | `python bantay.py run --mock` — one command, under a second |
+| Runs in <15 min from the README, no keys | `python bantay.py run --mock` — one command, under a second; `python bantay.py test` runs the 49 tests with no pytest install |
 | `.env.example`, no secrets | [`.env.example`](.env.example); history scanned clean |
 | It acts through real tools | 11 tools; `escalate` writes FHIR `Task`s to `escalations.jsonl` |
 | Trace of what it saw, decided, called | `traces/<run_id>/journal.jsonl` + `trace.html` |
-| Trap Pack results in `tests/` | [`tests/test_trap_pack.py`](tests/test_trap_pack.py), results in `traces/trap-pack/` |
+| Trap Pack results in `tests/` | official 20-file pack and results in [`tests/trap-pack-official/`](tests/trap-pack-official/); local pack in `traces/trap-pack/` |
 | Track + one-line pitch | [`.agentware.toml`](.agentware.toml) — Open Track |
 | Models named in AGENT.md | [`AGENT.md`](AGENT.md) — mock planner by default, any OpenAI-compatible endpoint live |
 

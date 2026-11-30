@@ -143,6 +143,20 @@ def cmd_kill_demo(args) -> int:
     return 0 if state["status"] == "cancelled" else 3
 
 
+def cmd_test(args) -> int:
+    """Run the test suite on bare Python: no pytest, no pip, no network."""
+    sys.path.insert(0, os.path.join(HERE, "tools"))
+    import minipytest
+    return minipytest.run(os.path.join(HERE, "tests"), verbose=args.verbose)
+
+
+def cmd_official_trap(args) -> int:
+    sys.path.insert(0, os.path.join(HERE, "tools"))
+    import official_trap_pack
+    return official_trap_pack.main([args.pack, "--out", args.trap_out,
+                                    "--patient", args.patient])
+
+
 def cmd_trap(args) -> int:
     from bantay import trap_pack
     result = trap_pack.run(args.data)
@@ -217,7 +231,19 @@ def build_parser() -> argparse.ArgumentParser:
     _add_common(kd)
     kd.set_defaults(func=cmd_kill_demo)
 
-    tp = sub.add_parser("trap", help="run the trap pack")
+    t = sub.add_parser("test", help="run the test suite (no pytest needed)")
+    t.add_argument("-v", "--verbose", action="store_true")
+    _add_common(t)
+    t.set_defaults(func=cmd_test)
+
+    ot = sub.add_parser("official-trap", help="run the official Agentware Trap Pack")
+    ot.add_argument("pack", help="directory containing manifest.json and traps/")
+    ot.add_argument("--trap-out", default=os.path.join(HERE, "tests", "trap-pack-official"))
+    ot.add_argument("--patient", default="P001")
+    _add_common(ot)
+    ot.set_defaults(func=cmd_official_trap)
+
+    tp = sub.add_parser("trap", help="run the local trap pack")
     tp.add_argument("--trap-out", default=os.path.join(HERE, "traces", "trap-pack"))
     _add_common(tp)
     tp.set_defaults(func=cmd_trap)
