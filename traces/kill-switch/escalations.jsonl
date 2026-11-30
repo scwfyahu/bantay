@@ -1,1 +1,0 @@
-{"resourceType": "Task", "status": "requested", "intent": "order", "priority": "urgent", "for": {"reference": "Patient/P001"}, "reasonCode": {"text": "Potassium 6.4 mmol/L (critical high; threshold 6 mmol/L)"}, "severity": "critical", "authoredOn": "2026-11-30T09:46:41+00:00", "run_id": "run-20261130T094641-8b86d7", "id": "task-425032da5b08"}

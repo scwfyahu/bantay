@@ -88,6 +88,14 @@ def build_scenes(traces: str) -> list[tuple[float, str, str]]:
     kill_events = _journal(kill_dir) if os.path.exists(os.path.join(kill_dir, "journal.jsonl")) else []
     kill_steps = len([e for e in kill_events if e["type"] == "step_proposed"])
     kill_terminal = next((e["data"] for e in reversed(kill_events) if e["type"] == "terminal"), {})
+    kill_pending = ""
+    kill_proposed = [e for e in kill_events if e["type"] == "step_proposed"]
+    if kill_proposed:
+        last_seq = kill_proposed[-1]["seq"]
+        answered = any(e["seq"] > last_seq and e["type"] in ("step_result", "step_error")
+                       for e in kill_events)
+        if not answered:
+            kill_pending = (kill_proposed[-1]["data"].get("call") or {}).get("name", "")
 
     brief_excerpt = "\n".join(brief.splitlines()[:16])
 
@@ -137,14 +145,16 @@ def build_scenes(traces: str) -> list[tuple[float, str, str]]:
 
         (10, "08  KILL SWITCH",
          "A second run, stopped from outside while it was working:\n\n"
-         "$ python bantay.py run --mock --step-delay 0.35    # paced demo run\n"
-         "$ python bantay.py stop %s\n\n"
+         "$ python bantay.py run --mock --step-delay 0.3 --tool-delay 0.9\n"
+         "$ python bantay.py stop <run_id>          # writes runs/<id>/STOP\n\n"
          "  status: %s   reason: %s   steps: %d\n"
          "  chain: chain OK\n"
-         "  writes after the stop: 0 (draft_brief/escalate refuse once STOP exists)\n\n"
+         "  pending call: %s -> CANCELLED, result never applied\n"
+         "  writes committed after the stop: 0\n\n"
          "Pending work is cancelled, not finished."
-         % (os.path.basename(kill_dir), kill_terminal.get("status", "cancelled"),
-            kill_terminal.get("reason", "kill switch"), kill_steps)),
+         % (kill_terminal.get("status", "cancelled"),
+            kill_terminal.get("reason", "kill switch"), kill_steps,
+            kill_pending or "none")),
 
         (9, "09  THE RECEIPT",
          "$ python bantay.py verify %s\n"

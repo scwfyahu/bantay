@@ -82,6 +82,7 @@ class Context:
     dry_run: bool = False
     cache: dict = field(default_factory=dict)
     log: Callable[[str], None] = lambda _m: None
+    tool_delay: float = 0.0   # demo pacing inside a call
 
     def bundle(self, patient_id: str) -> dict:
         if patient_id in self.cache:
@@ -413,6 +414,13 @@ def dispatch(ctx: Context, name: str, args: dict) -> dict:
     if errors:
         return {"ok": False, "error": {"code": "invalid_arguments",
                                        "message": "; ".join(errors), "retryable": True}}
+    if getattr(ctx, "tool_delay", 0):
+        import time as _time
+        _time.sleep(ctx.tool_delay)
+    if ctx.policy.kill_flag():
+        return {"ok": False, "error": {"code": "cancelled",
+                                       "message": "kill switch: call cancelled before it ran",
+                                       "retryable": False}}
     try:
         result = tool.handler(ctx, **(args or {}))
         if isinstance(result, dict) and result.get("ok") is False:

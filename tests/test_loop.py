@@ -52,3 +52,33 @@ def test_kill_switch_stops_run(tmp_path):
     p = Policy({}, str(tmp_path))
     p.request_stop()
     assert p.kill_flag() is True
+
+
+@pytest.mark.skipif(not os.path.isdir(os.path.join(DATA, "fhir")), reason="no dataset")
+def test_kill_switch_during_tool_call(tmp_path):
+    import threading
+    import time
+
+    from bantay.journal import replay
+
+    cfg = RunConfig(data_dir=DATA, runs_dir=str(tmp_path), mock=True, quiet=True,
+                    tool_delay=0.6)
+    box = {}
+    th = threading.Thread(target=lambda: box.update(execute(cfg)))
+    th.start()
+    run_dir = None
+    deadline = time.time() + 10
+    while run_dir is None and time.time() < deadline:
+        dirs = [os.path.join(str(tmp_path), d) for d in os.listdir(str(tmp_path))]
+        dirs = [d for d in dirs if os.path.isdir(d)]
+        if dirs:
+            run_dir = dirs[0]
+        time.sleep(0.05)
+    assert run_dir
+    time.sleep(0.9)  # land inside the second tool call
+    open(os.path.join(run_dir, "STOP"), "w").write("stop\n")
+    th.join(20)
+    assert box["status"] == "cancelled"
+    state = replay(os.path.join(run_dir, "journal.jsonl"))
+    assert state["status"] == "cancelled"
+    assert state["pending_call"] is not None

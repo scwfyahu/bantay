@@ -60,10 +60,10 @@ The agent halts, with a persisted reason, on any of:
 
 - **Kill switch.** `bantay stop <run_id>` writes `runs/<id>/STOP`. The loop checks that
   flag before every step, and the two write tools (`draft_brief`, `escalate`) check it
-  again before touching the filesystem — so once a stop lands, no further tool call
-  starts and no further write is committed. A local call already executing finishes and
-  is journalled; an in-flight HTTP request is abandoned. The journal records `cancelled`
-  with the step index, and `replay` reports it. Demonstrated for real in
+  again before touching the filesystem, and the loop dispatches each call on a worker
+  thread while polling the flag — so a call in flight is abandoned, its result is never
+  applied, and the journal records `cancelled` with that call still pending. No write is
+  committed after the stop. Demonstrated for real in
   `traces/kill-switch/` and in the demo video.
 - **Live monitoring.** `rich` live table — falling back to plain stdout — showing current
   step, tool, arguments, tokens, cost so far and elapsed time. Streams from the journal,

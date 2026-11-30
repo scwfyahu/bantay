@@ -37,6 +37,7 @@ class RunConfig:
     wall_clock_s: int = WALL_CLOCK_S
     quiet: bool = False
     step_delay: float = 0.0   # demo pacing only; 0 in normal runs
+    tool_delay: float = 0.0   # demo pacing inside a tool call
 
 
 def _payload_hash(args: dict) -> str:
@@ -54,7 +55,8 @@ def execute(cfg: RunConfig) -> dict:
                     allowed_hosts=_hosts())
     ctx = tools.Context(run_id=run_id, run_dir=run_dir, data_dir=cfg.data_dir,
                         now=datetime.now(timezone.utc).replace(microsecond=0),
-                        policy=policy, dry_run=cfg.dry_run)
+                        policy=policy, dry_run=cfg.dry_run,
+                        tool_delay=cfg.tool_delay)
     printer = Printer(quiet=cfg.quiet)
     planner, mode = _planner(cfg)
 
@@ -132,7 +134,11 @@ def execute(cfg: RunConfig) -> dict:
             printer.step(steps, name, args, predicted)
             continue
 
-        result = tools.dispatch(ctx, name, args)
+        result = _dispatch_with_kill(ctx, policy, call)
+        if result is None:
+            # no step_result on purpose: replay reports the call as pending and cancelled
+            status, reason = "cancelled", "kill switch (pending tool call cancelled)"
+            break
         ok = bool(result.get("ok"))
         if ok:
             streak[name] = 0
@@ -154,6 +160,30 @@ def execute(cfg: RunConfig) -> dict:
     printer.done(status, reason, run_dir)
     return {"run_id": run_id, "run_dir": run_dir, "status": status, "reason": reason,
             "steps": steps, "exit": EXIT.get(status, 3)}
+
+
+def _dispatch_with_kill(ctx, policy, call):
+    """Run a tool in a worker thread so a stop can abandon a call mid-flight.
+
+    Returns the result, or None if the kill flag fired while the call was running.
+    """
+    import threading
+    box: dict = {}
+
+    def work():
+        try:
+            box["result"] = tools.dispatch(ctx, call.get("name", ""), call.get("arguments") or {})
+        except Exception as exc:  # never leave the loop hanging
+            box["result"] = {"ok": False, "error": {"code": "tool_error",
+                                                    "message": str(exc), "retryable": True}}
+
+    worker = threading.Thread(target=work, daemon=True)
+    worker.start()
+    while worker.is_alive():
+        if policy.kill_flag():
+            return None
+        worker.join(0.05)
+    return box.get("result")
 
 
 def _hosts() -> list[str]:

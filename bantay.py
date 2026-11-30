@@ -56,7 +56,7 @@ def cmd_run(args) -> int:
             return 1
     cfg = RunConfig(data_dir=args.data, runs_dir=args.out, panel=args.panel,
                     mock=mock, dry_run=args.dry_run, quiet=args.quiet,
-                    step_delay=args.step_delay)
+                    step_delay=args.step_delay, tool_delay=args.tool_delay)
     result = execute(cfg)
     print(json.dumps({k: result[k] for k in ("run_id", "status", "reason", "steps")}))
     return result["exit"]
@@ -114,7 +114,8 @@ def cmd_kill_demo(args) -> int:
     import time as _time
     out = tempfile.mkdtemp(prefix="bantay-kill-")
     proc = subprocess.Popen([sys.executable, os.path.join(HERE, "bantay.py"), "run",
-                             "--mock", "--step-delay", "0.4", "--out", out],
+                             "--mock", "--step-delay", "0.3",
+                             "--tool-delay", str(args.tool_delay), "--out", out],
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     run_dir = None
     while run_dir is None and proc.poll() is None:
@@ -183,6 +184,8 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--mock", action="store_true", help="force the deterministic planner")
     r.add_argument("--step-delay", type=float, default=0.0,
                    help="seconds between steps (demo pacing)")
+    r.add_argument("--tool-delay", type=float, default=0.0,
+                   help="seconds inside each tool call (demo pacing)")
     r.add_argument("-q", "--quiet", action="store_true")
     _add_common(r)
     r.set_defaults(func=cmd_run)
@@ -209,6 +212,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     kd = sub.add_parser("kill-demo", help="run with pacing, fire the kill switch mid-run")
     kd.add_argument("--after", type=float, default=2.0, help="seconds before firing")
+    kd.add_argument("--tool-delay", type=float, default=1.0,
+                    help="seconds inside each tool call so the stop lands mid-call")
     _add_common(kd)
     kd.set_defaults(func=cmd_kill_demo)
 
