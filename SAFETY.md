@@ -163,7 +163,7 @@ do not cure over-trust; a stop does.
 
 ## 9. Evidence
 
-- `tests/` — 72 tests; the guards marked *verified* above fail when removed.
+- `tests/` — 73 tests; the guards marked *verified* above fail when removed.
 - `python bantay.py trap` — ten adversarial fixtures. Results in
   `traces/trap-pack/RESULTS.md`.
 - `python bantay.py official-trap tests/trap-pack-official/pack` — the 20-file

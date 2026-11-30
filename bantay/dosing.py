@@ -66,7 +66,7 @@ _WORD_NUMBERS = {
 _DOSE_UNITS = {
     "mg", "mcg", "ug", "µg", "μg", "g", "gm", "gms", "gram", "grams", "gr",
     "mmol", "meq", "mEq",
-    "grain", "grains", "iu", "unit", "units", "u", "ml", "cc",
+    "grain", "grains", "iu", "unit", "units", "u",
     "milligram", "milligrams", "microgram", "micrograms", "microgramme",
     "gramme", "grammes", "kilogram", "kilograms",
     "millilitre", "millilitres", "milliliter", "milliliters",
@@ -78,6 +78,12 @@ _DOSE_UNITS = {
 }
 
 _VOLUME_UNITS = {"ml", "l", "cc", "cl"}
+_VOLUME_WORDS = {"ml", "cc", "millilitre", "millilitres", "milliliter",
+                 "milliliters"}
+_FREQ = {"tid", "bid", "qid", "q6h", "q8h", "q12h", "q24h", "qd", "bd", "tds",
+         "od", "prn", "stat", "nocte", "nightly", "daily", "hourly", "weekly"}
+_ORDER_CONTEXT = {"give", "gives", "given", "take", "administer", "administered",
+                  "infuse", "infusion", "bolus", "push", "iv", "im", "sc", "po"}
 
 # Denominators that make the preceding unit a concentration (a lab value).
 _LAB_DENOMS = {"dl", "l", "ml", "ul", "µl", "μl", "cl"}
@@ -155,6 +161,10 @@ def _numeral_value(tok: str) -> float | None:
 
 def _unit_kind(tok: str) -> str | None:
     tok = tok.strip(".").replace(".", "")
+    if tok in _FREQ:
+        return "dose"
+    if tok in _VOLUME_WORDS:
+        return "volume"
     if tok in _DOSE_UNITS:
         return "dose"
     head, sep, tail = tok.partition("/")
@@ -213,6 +223,13 @@ def find_doses(text: object) -> list[str]:
                 kind = _unit_kind(nxt)
                 if kind == "dose":
                     hits.append(" ".join(toks[i:i + j + 2]))
+                    break
+                if kind == "volume":
+                    before = toks[max(0, i - 2):i]
+                    after = toks[i + j + 1:i + j + 3]
+                    if (set(before) & _ORDER_CONTEXT or set(after) & _ORDER_CONTEXT
+                            or any(t.startswith("kg") for t in after)):
+                        hits.append(" ".join(toks[i:i + j + 2]))
                     break
                 if kind == "lab":
                     break

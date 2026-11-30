@@ -59,9 +59,10 @@ def test_dosing_guard_catches_obfuscated_orders():
     assert missed == []
 
 
-ORDERS = ["Potassium 40 mEq IV", "Give 20 mmol bicarbonate"]
+ORDERS = ["Potassium 40 mEq IV", "Give 20 mmol bicarbonate",
+          "Amoxicillin 500 TID", "500 mL IV bolus"]
 CONCENTRATIONS = ["Sodium 140 mmol/L", "Potassium 4.1 mmol/L",
-                  "Platelets 240 k/uL"]
+                  "Platelets 240 k/uL", "500 mL intake", "Urine output 40 mL/hr"]
 
 PROSE = [
     "Take two weeks off work.",
@@ -135,6 +136,13 @@ def test_undated_fact_does_not_collapse_assessment():
     assert out
     assert all(f["rule_id"] != "malformed_bundle" for f in out)
     assert any("no timestamp" in f["message"] for f in out)
+
+
+def test_creatinine_mg_per_litre_converts():
+    from bantay.rules import creatinine_mgdl
+    assert creatinine_mgdl({"value": 10, "unit": "mg/L"}) == 1.0
+    assert creatinine_mgdl({"value": 88.4, "unit": "umol/L"}) == 1.0
+    assert creatinine_mgdl({"value": 1.0, "unit": "mg/dL"}) == 1.0
 
 
 def test_thousands_per_ul_is_not_a_critical_platelet_count():

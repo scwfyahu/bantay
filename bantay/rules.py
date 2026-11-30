@@ -404,7 +404,7 @@ def creatinine_mgdl(fact: dict) -> float:
     if "mg/dl" in unit:
         return value
     if unit in ("mg/l", "mg/liter", "mg/litre"):
-        return value / 1000.0
+        return value / 10.0  # 1 mg/dL = 10 mg/L
     return value / 88.4 if value > 20 else value
 
 
