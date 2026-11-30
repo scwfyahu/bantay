@@ -231,9 +231,13 @@ def render_brief(
             dropped_claims.append(claim_id or f"claim-{index}")
 
     # ---- What changed -----------------------------------------------------
+    facts = bundle.get("_facts") if isinstance(bundle.get("_facts"), list) else []
     changed = [_claim_line(claim) for claim in anchored[:_CHANGED_LIMIT]]
     if not changed:
-        changed = ["- No changes since last review."]
+        if not facts:
+            changed = ["- No clinical data on record for this visit; nothing to compare."]
+        else:
+            changed = ["- No changes since last review."]
 
     # ---- Why it matters ---------------------------------------------------
     urgent = sorted(

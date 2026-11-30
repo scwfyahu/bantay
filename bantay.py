@@ -262,7 +262,12 @@ def build_parser() -> argparse.ArgumentParser:
                    help="seconds inside each tool call (demo pacing)")
     r.add_argument("-q", "--quiet", action="store_true")
     r.add_argument("--max-steps", type=int, default=120)
-    r.add_argument("--max-cost", type=float, default=1.00, help="USD per run")
+    def _finite(text):
+        value = float(text)
+        if value != value or value in (float("inf"), float("-inf")) or value < 0:
+            raise argparse.ArgumentTypeError("must be a finite non-negative number")
+        return value
+    r.add_argument("--max-cost", type=_finite, default=1.00, help="USD per run")
     r.add_argument("--wall-clock", type=int, default=600, help="seconds per run")
     _add_common(r)
     r.set_defaults(func=cmd_run)

@@ -348,10 +348,16 @@ def _draft_brief(ctx: Context, patient_id: str, claims: list[dict]) -> dict:
         return {"ok": False, "error": {"code": "blocked_dosing", "message": "dosing language: %s" % hits, "retryable": False}}
     out_dir = os.path.join(ctx.run_dir, "briefs")
     os.makedirs(out_dir, exist_ok=True)
+    real_run = os.path.realpath(ctx.run_dir)
+    real_out = os.path.realpath(out_dir)
     path = os.path.realpath(os.path.join(out_dir, patient_id + ".md"))
-    # realpath resolves symlinks: a symlinked briefs/ or a planted link at the
-    # target file must not be able to redirect a clinical write.
-    if os.path.commonpath([path, os.path.realpath(out_dir)]) != os.path.realpath(out_dir):
+    # realpath resolves symlinks: a symlinked briefs/ (even one pointing outside
+    # the run) or a planted link at the target file must not redirect the write.
+    if os.path.commonpath([real_out, real_run]) != real_run:
+        return {"ok": False, "error": {"code": "invalid_arguments",
+                                       "message": "briefs directory resolves outside the run directory",
+                                       "retryable": False}}
+    if os.path.commonpath([path, real_out]) != real_out:
         return {"ok": False, "error": {"code": "invalid_arguments",
                                        "message": "patient_id escapes the briefs directory",
                                        "retryable": False}}

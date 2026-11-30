@@ -47,6 +47,10 @@ def _payload_hash(args: dict) -> str:
 
 def execute(cfg: RunConfig) -> dict:
     from .tui import Printer
+    import math
+
+    if not math.isfinite(float(cfg.max_cost_usd)) or cfg.max_cost_usd < 0:
+        raise ValueError("max_cost_usd must be a finite non-negative number")
 
     clock = cfg.now or datetime.now(timezone.utc)
     run_id = new_run_id(clock)
@@ -187,7 +191,7 @@ def execute(cfg: RunConfig) -> dict:
             continue
 
         printer.proposed(steps, name, args, policy.risk_of(name))
-        result = _dispatch_with_kill(ctx, policy, call)
+        result = _dispatch_with_kill(ctx, policy, call, journal)
         if result is None:
             # no step_result on purpose: replay reports the call as pending and cancelled
             status, reason = "cancelled", "kill switch (pending tool call cancelled)"
@@ -234,7 +238,7 @@ def execute(cfg: RunConfig) -> dict:
             "steps": steps, "exit": EXIT.get(status, 3)}
 
 
-def _dispatch_with_kill(ctx, policy, call):
+def _dispatch_with_kill(ctx, policy, call, journal=None):
     """Run a tool in a worker thread so a stop can abandon a call mid-flight.
 
     Returns the result, or None if the kill flag fired while the call was running.
@@ -262,6 +266,14 @@ def _dispatch_with_kill(ctx, policy, call):
             if lock is not None:
                 with lock:
                     pass
+            # A call that was already past its cancellation check may have
+            # committed. Say so in the journal instead of pretending it did not.
+            worker.join(1.0)
+            late = box.get("result")
+            if late is not None and journal is not None:
+                journal.append("step_result_late", {
+                    "call": call, "result": late,
+                    "note": "the tool finished before the stop could be enforced"})
             return None
         worker.join(0.05)
     return box.get("result")
@@ -382,6 +394,12 @@ def _resume_locked(run_dir: str, data_dir: str, journal_path: str,
     ctx = tools.Context(run_id=run_id, run_dir=run_dir, data_dir=data_dir,
                         now=clock, policy=policy, approved=approve,
                         write_lock=threading.Lock())
+    if policy.kill_flag():
+        journal.append("terminal", {"status": "cancelled",
+                                    "reason": "kill switch: approval refused",
+                                    "steps": state["steps"], "cost_usd": state["cost_usd"]})
+        return {"status": "cancelled", "reason": "kill switch", "run_id": run_id,
+                "approved": False, "ok": False}
     approver = (os.environ.get("BANTAY_APPROVER")
                 or os.environ.get("USER") or os.environ.get("LOGNAME") or "operator")
     journal.append("approval", {"call": call, "approved": bool(approve),

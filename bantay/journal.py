@@ -81,10 +81,14 @@ def head_path(path: str) -> str:
     return path + ".head"
 
 
-def _write_head(path: str, seq: int, digest: str, alg: str) -> None:
+def _write_head(path: str, seq: int, digest: str, alg: str, key: str | None = None) -> None:
+    head = {"seq": seq, "hash": digest, "alg": alg}
+    if key:
+        head["sig"] = hmac.new(key.encode("utf-8"), canonical(head).encode("utf-8"),
+                               hashlib.sha256).hexdigest()
     tmp = "%s.%d.tmp" % (head_path(path), os.getpid())
     with open(tmp, "w", encoding="utf-8") as fh:
-        fh.write(canonical({"seq": seq, "hash": digest, "alg": alg}) + "\n")
+        fh.write(canonical(head) + "\n")
         fh.flush()
         os.fsync(fh.fileno())
     os.replace(tmp, head_path(path))
@@ -163,7 +167,7 @@ class Journal:
             os.fsync(fh.fileno())
         self._seq += 1
         self._last_hash = event["hash"]
-        _write_head(self.path, event["seq"], event["hash"], event["alg"])
+        _write_head(self.path, event["seq"], event["hash"], event["alg"], self.key)
         return event
 
     def close(self) -> None:
@@ -230,6 +234,19 @@ def verify(path: str, key: str | None = None, require_terminal: bool = False) ->
             head = json.loads(open(hp, encoding="utf-8").read() or "{}")
         except (OSError, json.JSONDecodeError):
             head = {}
+        if key and keyed:
+            sig = head.get("sig")
+            if not sig:
+                return {"ok": False, "n": n, "first_bad": None,
+                        "reason": "keyed journal has an unsigned head (stripped or forged)",
+                        "last_hash": last_hash, "sealed": sealed, "keyed": keyed}
+            body = {k: head.get(k) for k in ("seq", "hash", "alg")}
+            want = hmac.new(key.encode("utf-8"), canonical(body).encode("utf-8"),
+                            hashlib.sha256).hexdigest()
+            if not hmac.compare_digest(sig, want):
+                return {"ok": False, "n": n, "first_bad": None,
+                        "reason": "head signature mismatch (truncation forged)",
+                        "last_hash": last_hash, "sealed": sealed, "keyed": keyed}
         if head.get("alg") and ((head["alg"] == _ALG_KEYED) != keyed):
             return {"ok": False, "n": n, "first_bad": None,
                     "reason": "algorithm downgrade: head says %s, journal is %s"

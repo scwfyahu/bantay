@@ -322,6 +322,36 @@ def _unit(fact: dict) -> str:
     return str(fact.get("unit") or "").strip().lower().replace("\u00b5", "u").replace("\u03bc", "u")
 
 
+_UNIT_OK = {
+    "glucose": {"mmol/l", "mg/dl", "mg%"},
+    "hemoglobin": {"g/dl", "g/l", "g/liter"},
+    "haemoglobin": {"g/dl", "g/l"},
+    "creatinine": {"umol/l", "mg/dl", "mg/l"},
+    "troponin": {"ng/l", "ng/ml", "ug/l", "mcg/l"},
+    "sodium": {"mmol/l", "meq/l"},
+    "potassium": {"mmol/l", "meq/l"},
+    "lactate": {"mmol/l", "mg/dl"},
+    "inr": {"ratio", "", "s", "sec"},
+    "platelets": {"x10^9/l", "10^9/l", "k/ul", "cells/ul"},
+    "wbc": {"x10^9/l", "10^9/l", "k/ul", "cells/ul"},
+    "bilirubin": {"umol/l", "mg/dl"},
+    "bilirubin_total": {"umol/l", "mg/dl"},
+}
+
+
+def unit_supported(name: str, unit: str) -> bool:
+    """False when a value carries a unit this code does not convert.
+
+    The first version passed unknown units straight into an SI threshold and
+    then printed the SI unit, inventing a critical value.
+    """
+    allowed = _UNIT_OK.get(name)
+    if not allowed:
+        return True
+    u = unit.strip().lower().replace("\u00b5", "u").replace("\u03bc", "u")
+    return u in allowed
+
+
 _VITAL_ALIASES = {
     "temperature": "temperature_c", "temp": "temperature_c",
     "temperature_f": "temperature_c", "temperature_celsius": "temperature_c",
@@ -540,8 +570,17 @@ def _assess(bundle: dict, now) -> list[dict]:
                                      "qSOFA %d: sepsis screen positive" % q["score"],
                                      pid, ev, q["score"]))
 
-    lab_facts = [f for f in _latest(_facts(bundle, "lab"))
-                 if fresh(f, now, LAB_MAX_AGE_DAYS)]
+    lab_facts_all = [f for f in _latest(_facts(bundle, "lab"))
+                     if fresh(f, now, LAB_MAX_AGE_DAYS)]
+    lab_facts = []
+    for f in lab_facts_all:
+        if not unit_supported(str(f.get("name")), str(f.get("unit") or "")):
+            findings.append(_finding(
+                "unit_unknown", "medium",
+                "%s reported in %r, which this code does not convert - value not compared"
+                % (f.get("name"), f.get("unit")), pid, [_evidence(f)]))
+            continue
+        lab_facts.append(f)
     labs = {f.get("name"): normalise_value(f) for f in lab_facts
             if isinstance(f.get("value"), (int, float))}
     lab_by_name = {f.get("name"): f for f in lab_facts}

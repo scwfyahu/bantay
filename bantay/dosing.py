@@ -43,7 +43,14 @@ _DASHES = {0x2010: "-", 0x2011: "-", 0x2012: "-", 0x2013: "-", 0x2014: "-",
 
 # Full-width digits are handled by NFKC; this map is for the letter look-alikes
 # that NFKC leaves alone.
-_DIGIT_FOLD = str.maketrans({"O": "0", "o": "0", "I": "1", "l": "1", "|": "1"})
+_DIGIT_FOLD = str.maketrans({
+    "O": "0", "o": "0", "I": "1", "l": "1", "|": "1",
+    # Cyrillic / Greek / Armenian look-alikes that NFKC leaves alone
+    "\u041e": "0", "\u043e": "0", "\u039f": "0", "\u03bf": "0", "\u0555": "0", "\u0585": "0",
+    "\u0406": "1", "\u0456": "1", "\u04cf": "1", "\u0399": "1", "\u03b9": "1",
+    "\u0417": "3", "\u0437": "3",
+    "\u0410": "4", "\u0412": "8", "\u0421": "C",
+})
 
 _WORD_NUMBERS = {
     "zero": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6,
@@ -97,7 +104,12 @@ _ORDER_VERBS = {
     "prn", "stat", "nightly", "daily",
 }
 
-_BARE_NUMBER_VERBS = {"dose", "dosing", "sig", "rx", "prescribe", "prescribed"}
+_BARE_NUMBER_VERBS = {"dose", "dosing", "sig", "rx", "prescribe", "prescribed",
+                      "give", "gives", "take", "takes", "administer", "administered"}
+
+# "take two weeks off" is prose; a number followed by a time word is not an order
+_TIME_WORDS = {"week", "weeks", "day", "days", "month", "months", "year", "years",
+               "hour", "hours", "minute", "minutes", "times", "x"}
 
 _TOKEN_RE = re.compile(r"[0-9a-zµμ]+(?:[./][0-9a-zµμ]+)*")
 _RANGE_SPLIT = re.compile(r"\s*(?:-|to|–|—)\s*")
@@ -205,7 +217,10 @@ def find_doses(text: object) -> list[str]:
             for j in range(i + 1, min(i + 5, len(toks))):
                 nxt = toks[j]
                 if _numeral_value(nxt) is not None and not _looks_like_lab_pair(toks, j):
-                    unit_ahead = any(_unit_kind(t) == "dose" for t in toks[j + 1:j + 3])
+                    ahead = toks[j + 1:j + 4]
+                    if any(t in _TIME_WORDS for t in ahead):
+                        break
+                    unit_ahead = any(_unit_kind(t) == "dose" for t in ahead)
                     if not unit_ahead:
                         hits.append(" ".join(toks[i:j + 1]))
                     break
