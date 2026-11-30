@@ -1,6 +1,6 @@
 # tests
 
-`python -m pytest tests/ -q` — 45 tests, no network, no keys, under a second.
+`python -m pytest tests/ -q` — 47 tests, no network, no keys, under a second.
 
 | file | covers |
 |---|---|

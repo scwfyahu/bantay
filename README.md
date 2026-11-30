@@ -140,7 +140,7 @@ Everything above is implemented and tested — this is not a plan.
   rules, brief renderer, TUI, live monitor and trace viewer (~2,600 lines).
 - `data/` — 40 synthetic patients (`seed.py` regenerates them byte-identically), cohort
   outcomes and Metro Manila facilities.
-- `tests/` — 45 tests: rules, stats, journal tampering, allowlist/schema rejection, the
+- `tests/` — 47 tests: rules, stats, journal tampering, allowlist/schema rejection, the
   dosing block, brief anchoring, the mock run end-to-end, and the trap pack.
 - `tools/demo_video.py` — renders the demo from `traces/`; no footage is stored or faked.
 - `traces/run-20261130T092732-d6842d/` — a real committed run: `journal.jsonl`,

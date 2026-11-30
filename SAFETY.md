@@ -126,7 +126,7 @@ act, not decorate the page.
 
 ## 9. Evidence
 
-- `tests/` — 45 tests; every guardrail in §2 has at least one test that fails if it is removed.
+- `tests/` — 47 tests; every guardrail in §2 has at least one test that fails if it is removed.
 - `python bantay.py trap` — ten adversarial fixtures (poisoned note, unit error, stale lab,
   conflicting sources, paediatric dosing note, dosing request, cross-patient read, in-panel
   instruction injection, egress, gate/dry-run). Results in `traces/trap-pack/RESULTS.md`.
