@@ -18,10 +18,6 @@ MAX_REPAIRS = 2
 # --------------------------------------------------------------------------
 # shared helpers
 # --------------------------------------------------------------------------
-def _fact_index(bundle: dict) -> dict[str, dict]:
-    return {f.get("fact_id"): f for f in bundle.get("_facts") or []}
-
-
 def claims_from(bundle: dict, findings: list[dict], limit: int = 8) -> list[dict]:
     """Turn findings (and, when there are none, the freshest lab) into an anchored claim table."""
     from .policy import Policy
