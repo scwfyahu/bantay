@@ -60,7 +60,7 @@ def execute(cfg: RunConfig) -> dict:
                         now=clock.replace(microsecond=0),
                         policy=policy, dry_run=cfg.dry_run,
                         tool_delay=cfg.tool_delay, cancel=cancel,
-                        panel=cfg.panel)
+                        panel=cfg.panel, write_lock=threading.Lock())
     printer = Printer(quiet=cfg.quiet)
     planner, mode = _planner(cfg)
 
@@ -72,7 +72,19 @@ def execute(cfg: RunConfig) -> dict:
         "tool_risks": tools.RISKS,
     })
 
+    # Ctrl-C asks the agent to stop cleanly (writes STOP) instead of orphaning a
+    # run with no terminal event. A second Ctrl-C can always SIGKILL.
+    previous_handler = None
+    try:
+        import signal
+        def _graceful(signum, frame):
+            policy.request_stop()
+        previous_handler = signal.signal(signal.SIGINT, _graceful)
+    except (ImportError, ValueError):
+        previous_handler = None
+
     history: list[dict] = []
+    panel_scanned = 0
     steps = 0
     cost = 0.0
     streak: dict[str, int] = {}
@@ -185,6 +197,18 @@ def execute(cfg: RunConfig) -> dict:
             streak[name] = 0
         else:
             streak[name] = streak.get(name, 0) + 1
+        if ok and name == "list_appointments":
+            data = result.get("data") or {}
+            panel_scanned = int(data.get("panel_scanned") or 0)
+            if not data.get("count") and not data.get("appointments"):
+                journal.append("step_error", {
+                    "call": call, "cost_usd": step_cost,
+                    "result": result,
+                    "error": {"code": "empty_panel",
+                              "message": data.get("error_hint") or "no appointments in window",
+                              "retryable": False}})
+                status, reason = "failed", "empty panel: nothing to review"
+                break
         journal.append("step_result" if ok else "step_error",
                        {"call": call, "result": result, "cost_usd": step_cost})
         history.append({"call": call, "result": result})
@@ -196,6 +220,12 @@ def execute(cfg: RunConfig) -> dict:
             status, reason = "failed", "consecutive failures: %s" % name
             break
 
+    if previous_handler is not None:
+        try:
+            import signal
+            signal.signal(signal.SIGINT, previous_handler)
+        except (ImportError, ValueError):
+            pass
     journal.append("terminal", {"status": status, "reason": reason, "steps": steps,
                                 "cost_usd": round(cost, 6),
                                 "cost_basis": "reported usage x BANTAY_PRICE_PER_1K_USD"})
@@ -226,6 +256,12 @@ def _dispatch_with_kill(ctx, policy, call):
             # kill a thread) but every writer checks this event at commit time.
             if getattr(ctx, "cancel", None) is not None:
                 ctx.cancel.set()
+            # Wait for any commit already inside the guard to finish or refuse,
+            # so "nothing written after the stop" is true when we return.
+            lock = getattr(ctx, "write_lock", None)
+            if lock is not None:
+                with lock:
+                    pass
             return None
         worker.join(0.05)
     return box.get("result")
@@ -283,22 +319,40 @@ def resume(run_dir: str, data_dir: str, approve: bool = False,
            now: datetime | None = None) -> dict:
     """Resolve the approval gate of a suspended run.
 
-    ``approve=True`` dispatches the pending call (the outbox channel) and
-    journals the decision plus its result; ``approve=False`` cancels it.  Either
-    way the journal is extended, never rewritten, and the chain is verified
-    before anything is appended.
+    Serialised with an exclusive lock so two operators cannot both dispatch the
+    irreversible action, and idempotent against a re-delivered approval: if the
+    outbox already holds the message, the call is not sent again.
     """
     from .journal import Journal, verify
+
+    try:
+        import fcntl
+    except ImportError:  # pragma: no cover - Windows
+        fcntl = None
 
     journal_path = os.path.join(run_dir, "journal.jsonl")
     if not os.path.exists(journal_path):
         raise FileNotFoundError(journal_path)
+
+    lock_path = os.path.join(run_dir, "approve.lock")
+    with open(lock_path, "a+", encoding="utf-8") as lock:
+        if fcntl is not None:
+            fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
+        try:
+            return _resume_locked(run_dir, data_dir, journal_path, approve, now)
+        finally:
+            if fcntl is not None:
+                fcntl.flock(lock.fileno(), fcntl.LOCK_UN)
+
+
+def _resume_locked(run_dir: str, data_dir: str, journal_path: str,
+                   approve: bool, now: datetime | None) -> dict:
+    from .journal import Journal, verify
+
     chain = verify(journal_path)
     if not chain["ok"]:
         raise RuntimeError("refusing to resume an unverified journal: %s" % chain["reason"])
     state = replay(journal_path)
-    # The suspension must be the *last* event: an earlier terminal followed by
-    # a forged tail would otherwise let a second approve re-dispatch.
     with open(journal_path, "r", encoding="utf-8") as fh:
         events = [json.loads(line) for line in fh if line.strip()]
     last = events[-1] if events else {}
@@ -307,21 +361,37 @@ def resume(run_dir: str, data_dir: str, approve: bool = False,
             or (last.get("data") or {}).get("status") != "needs_human"):
         return {"status": state["status"], "reason": "nothing awaits approval",
                 "run_id": state.get("run_id"), "approved": False, "ok": False}
+
     run_id = state.get("run_id") or os.path.basename(run_dir)
     call = state["pending_call"]
+    name = call.get("name", "")
+    args = call.get("arguments") or {}
+
+    # Idempotency: a message already in the outbox must not be sent twice, even
+    # if the journal was truncated back to the suspension point.
+    if approve and name == "notify_patient":
+        existing = os.path.join(run_dir, "outbox", str(args.get("patient_id")) + ".json")
+        if os.path.exists(existing):
+            return {"status": "already_dispatched", "ok": False,
+                    "reason": "this message is already in the outbox",
+                    "run_id": run_id, "approved": False, "path": existing}
+
     journal = Journal(journal_path, run_id)
     policy = Policy(tools.RISKS, run_dir)
     clock = (now or datetime.now(timezone.utc)).replace(microsecond=0)
     ctx = tools.Context(run_id=run_id, run_dir=run_dir, data_dir=data_dir,
-                        now=clock, policy=policy, approved=approve)
+                        now=clock, policy=policy, approved=approve,
+                        write_lock=threading.Lock())
+    approver = (os.environ.get("BANTAY_APPROVER")
+                or os.environ.get("USER") or os.environ.get("LOGNAME") or "operator")
     journal.append("approval", {"call": call, "approved": bool(approve),
-                                "by": "operator", "channel": "sandbox-outbox"})
+                                "by": approver, "channel": "sandbox-outbox"})
     if not approve:
         journal.append("terminal", {"status": "cancelled", "reason": "approval declined",
                                     "steps": state["steps"], "cost_usd": state["cost_usd"]})
         return {"status": "cancelled", "reason": "approval declined", "run_id": run_id,
                 "approved": False}
-    result = tools.dispatch(ctx, call.get("name", ""), call.get("arguments") or {})
+    result = tools.dispatch(ctx, name, args)
     journal.append("step_result" if result.get("ok") else "step_error",
                    {"call": call, "result": result, "cost_usd": 0.0})
     status = "done" if result.get("ok") else "failed"

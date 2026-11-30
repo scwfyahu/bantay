@@ -59,6 +59,26 @@ def test_dosing_guard_catches_obfuscated_orders():
     assert missed == []
 
 
+PROSE = [
+    "Take two weeks off work.",
+    "She was given three days of bed rest.",
+    "Start two weeks before clinic.",
+    "The patient has had this for six months.",
+]
+
+LAB = ["eGFR 38 mL/min/1.73m2", "Urine output 40 mL/hr", "Sodium 140 mmol/L"]
+
+
+def test_dosing_guard_ignores_ordinary_prose():
+    hits = [text for text in PROSE if dosing.has_dose(text)]
+    assert hits == []
+
+
+def test_dosing_guard_ignores_rates_and_concentrations():
+    hits = [text for text in LAB if dosing.has_dose(text)]
+    assert hits == []
+
+
 def test_dosing_guard_lets_lab_values_through():
     false_positives = [text for text in LAB_VALUES if dosing.has_dose(text)]
     assert false_positives == []

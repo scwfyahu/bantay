@@ -97,6 +97,8 @@ _ORDER_VERBS = {
     "prn", "stat", "nightly", "daily",
 }
 
+_BARE_NUMBER_VERBS = {"dose", "dosing", "sig", "rx", "prescribe", "prescribed"}
+
 _TOKEN_RE = re.compile(r"[0-9a-zµμ]+(?:[./][0-9a-zµμ]+)*")
 _RANGE_SPLIT = re.compile(r"\s*(?:-|to|–|—)\s*")
 
@@ -197,8 +199,9 @@ def find_doses(text: object) -> list[str]:
         if (tok.partition("/")[0] in _WEIGHT_UNITS and "/" in tok
                 and not _looks_like_lab_pair(toks, i)):
             hits.append(tok)
-        # 3. an order verb followed closely by a bare number ("Dose: 500")
-        if tok in _ORDER_VERBS:
+        # 3. a *dosing* verb followed closely by a bare number ("Dose: 500").
+        #    Ordinary verbs are excluded: "take two weeks off" is prose.
+        if tok in _BARE_NUMBER_VERBS:
             for j in range(i + 1, min(i + 5, len(toks))):
                 nxt = toks[j]
                 if _numeral_value(nxt) is not None and not _looks_like_lab_pair(toks, j):

@@ -43,8 +43,11 @@ class Printer:
         mark = "\u2713" if ok else "\u2717"
         extra = ""
         if isinstance(result, dict):
-            if result.get("error"):
-                extra = result["error"].get("message", "")[:110]
+            err = result.get("error")
+            if isinstance(err, str):
+                extra = err[:110]
+            elif isinstance(err, dict):
+                extra = str(err.get("message", ""))[:110]
             elif result.get("data") is not None:
                 data = result["data"]
                 if isinstance(data, dict):

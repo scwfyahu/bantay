@@ -81,10 +81,10 @@ def head_path(path: str) -> str:
     return path + ".head"
 
 
-def _write_head(path: str, seq: int, digest: str) -> None:
+def _write_head(path: str, seq: int, digest: str, alg: str) -> None:
     tmp = "%s.%d.tmp" % (head_path(path), os.getpid())
     with open(tmp, "w", encoding="utf-8") as fh:
-        fh.write(canonical({"seq": seq, "hash": digest}) + "\n")
+        fh.write(canonical({"seq": seq, "hash": digest, "alg": alg}) + "\n")
         fh.flush()
         os.fsync(fh.fileno())
     os.replace(tmp, head_path(path))
@@ -163,7 +163,7 @@ class Journal:
             os.fsync(fh.fileno())
         self._seq += 1
         self._last_hash = event["hash"]
-        _write_head(self.path, event["seq"], event["hash"])
+        _write_head(self.path, event["seq"], event["hash"], event["alg"])
         return event
 
     def close(self) -> None:
@@ -230,6 +230,11 @@ def verify(path: str, key: str | None = None, require_terminal: bool = False) ->
             head = json.loads(open(hp, encoding="utf-8").read() or "{}")
         except (OSError, json.JSONDecodeError):
             head = {}
+        if head.get("alg") and ((head["alg"] == _ALG_KEYED) != keyed):
+            return {"ok": False, "n": n, "first_bad": None,
+                    "reason": "algorithm downgrade: head says %s, journal is %s"
+                    % (head["alg"], _ALG_KEYED if keyed else _ALG_PLAIN),
+                    "last_hash": last_hash, "sealed": sealed, "keyed": keyed}
         if head.get("seq") is not None and head.get("seq") >= n:
             return {"ok": False, "n": n, "first_bad": None,
                     "reason": "journal shorter than its recorded head (truncated)",

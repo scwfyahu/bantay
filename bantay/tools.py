@@ -11,6 +11,7 @@ import json
 import math
 import os
 import re
+import contextlib
 import threading
 from dataclasses import dataclass, field
 from typing import Any, Callable
@@ -18,6 +19,12 @@ from typing import Any, Callable
 from .policy import HIGH, IRREVERSIBLE, READ, MEDIUM, Policy
 
 PATIENT_ID_RE = re.compile(r"P[0-9]{3,6}")
+
+
+def _write_guard(ctx):
+    """Serialise the commit section with cancellation, when a context provides one."""
+    lock = getattr(ctx, "write_lock", None)
+    return lock if lock is not None else contextlib.nullcontext()
 
 
 def _write_private(path: str, text: str) -> None:
@@ -116,6 +123,7 @@ class Context:
     log: Callable[[str], None] = lambda _m: None
     tool_delay: float = 0.0   # demo pacing inside a call
     cancel: threading.Event | None = None
+    write_lock: threading.Lock | None = None
     approved: bool = False
     panel: str = "tomorrow"
 
@@ -208,8 +216,13 @@ def _list_appointments(ctx: Context, window_hours: int = 24) -> dict:
         when = _parse_ts(appt.get("when", ""))
         if when and (horizon is None or ctx.now <= when <= horizon):
             out.append({"patient_id": pid, "when": appt.get("when"), "clinic": appt.get("clinic", "clinic")})
-    return {"count": len(out), "appointments": out, "skipped": skipped,
-            "panel_scanned": len(ctx.patient_ids())}
+    scanned = len(ctx.patient_ids())
+    result = {"count": len(out), "appointments": out, "skipped": skipped,
+              "panel_scanned": scanned}
+    if not out:
+        result["error_hint"] = ("no appointment matched the window" if scanned
+                                else "no patient bundles found in %s/fhir" % ctx.data_dir)
+    return result
 
 
 def _get_patient_record(ctx: Context, patient_id: str) -> dict:
@@ -333,10 +346,6 @@ def _draft_brief(ctx: Context, patient_id: str, claims: list[dict]) -> dict:
     if not ok:
         ctx.log("blocked dosing language: %s" % hits)
         return {"ok": False, "error": {"code": "blocked_dosing", "message": "dosing language: %s" % hits, "retryable": False}}
-    if _cancelled(ctx) or ctx.policy.kill_flag():
-        return {"ok": False, "error": {"code": "cancelled",
-                                       "message": "kill switch: write refused at commit",
-                                       "retryable": False}}
     out_dir = os.path.join(ctx.run_dir, "briefs")
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.realpath(os.path.join(out_dir, patient_id + ".md"))
@@ -346,7 +355,12 @@ def _draft_brief(ctx: Context, patient_id: str, claims: list[dict]) -> dict:
         return {"ok": False, "error": {"code": "invalid_arguments",
                                        "message": "patient_id escapes the briefs directory",
                                        "retryable": False}}
-    _write_private(path, markdown)
+    with _write_guard(ctx):
+        if _cancelled(ctx) or ctx.policy.kill_flag():
+            return {"ok": False, "error": {"code": "cancelled",
+                                           "message": "kill switch: brief not written",
+                                           "retryable": False}}
+        _write_private(path, markdown)
     return {"ok": True, "patient_id": patient_id, "path": path, **report}
 
 
@@ -370,9 +384,11 @@ def _escalate(ctx: Context, patient_id: str, reason: str, severity: str) -> dict
         # and a NEWS2 "high" must not land in the same queue.
         "priority": {"critical": "stat", "high": "urgent"}.get(severity, "asap"),
         "for": {"reference": "Patient/" + patient_id},
-        "focus": {"reference": "Patient/" + patient_id},
-        "requester": {"reference": "Device/bantay", "display": "Bantay pre-clinic agent"},
-        "owner": {"reference": "Practitioner/on-call", "display": "On-call clinician"},
+        # display-only actors: a sandbox run must not invent resource ids that
+        # a FHIR server would fail to resolve.
+        "requester": {"display": "Bantay pre-clinic agent (automated)"},
+        "owner": {"display": "On-call clinician"},
+        "code": {"text": "pre-clinic escalation"},
         "reasonCode": {"text": reason},
         "authoredOn": ctx.now.isoformat(),
         "meta": {"tag": [{"system": "https://bantay.local/run", "code": ctx.run_id},
@@ -395,9 +411,14 @@ def _escalate(ctx: Context, patient_id: str, reason: str, severity: str) -> dict
                                        "retryable": False}}
     deduped = task["id"] in existing
     if not deduped:
-        with open(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600),
-                  "a", encoding="utf-8") as fh:
-            fh.write(json.dumps(task, ensure_ascii=False) + "\n")
+        with _write_guard(ctx):
+            if _cancelled(ctx) or ctx.policy.kill_flag():
+                return {"ok": False, "error": {"code": "cancelled",
+                                               "message": "kill switch: Task not written",
+                                               "retryable": False}}
+            with open(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600),
+                      "a", encoding="utf-8") as fh:
+                fh.write(json.dumps(task, ensure_ascii=False) + "\n")
     return {"ok": True, "task_id": task["id"], "deduped": deduped, "task": task,
             "written": not deduped}
 
@@ -421,6 +442,15 @@ def _notify_patient(ctx: Context, patient_id: str, message: str) -> dict:
         return {"ok": False, "error": {"code": "cancelled",
                                        "message": "kill switch: message not sent",
                                        "retryable": False}}
+    with _write_guard(ctx):
+        if _cancelled(ctx) or ctx.policy.kill_flag():
+            return {"ok": False, "error": {"code": "cancelled",
+                                           "message": "kill switch: message not sent",
+                                           "retryable": False}}
+        return _commit_notify(ctx, patient_id, message)
+
+
+def _commit_notify(ctx: Context, patient_id: str, message: str) -> dict:
     outbox = os.path.join(ctx.run_dir, "outbox")
     os.makedirs(outbox, exist_ok=True)
     path = os.path.join(outbox, patient_id + ".json")

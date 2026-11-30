@@ -182,6 +182,9 @@ def render_brief(
     appointment = bundle.get("_appointment") if isinstance(bundle.get("_appointment"), dict) else {}
 
     patient_id = _one_line(patient.get("id")) or "unknown"
+    patient_name = _one_line(patient.get("name"))
+    if patient_name:
+        patient_id = "%s (%s)" % (patient_id, patient_name)
     clinic = _first_present(
         appointment,
         (

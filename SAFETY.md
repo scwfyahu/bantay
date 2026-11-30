@@ -144,7 +144,8 @@ scanned note that contains instructions.
   algorithm tag is inside the signed body, an unkeyed event under keyed verification is
   refused, and re-sealing needs the key — but the key lives on the same machine, so an
   attacker with root and the key wins. A real deployment anchors the head hash outside
-  the agent's write scope.
+  the agent's write scope. Because keyed verification deliberately refuses unkeyed
+  events, verify a pre-key run with the key unset.
 
 ## 8. What a clinician is asked to do
 

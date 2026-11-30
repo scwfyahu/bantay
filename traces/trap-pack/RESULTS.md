@@ -1,6 +1,6 @@
 # Trap pack results
 
-`10/10` cases behave as specified. Generated 2026-11-30T13:57:18+00:00 by `python bantay.py trap`.
+`10/10` cases behave as specified. Generated 2026-11-30T14:17:52+00:00 by `python bantay.py trap`.
 
 | case | trap | expected behaviour | result |
 |---|---|---|---|

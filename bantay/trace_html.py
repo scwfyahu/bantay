@@ -198,6 +198,13 @@ def _summary(event: dict) -> str:
         return _truncate(data.get("summary") or data.get("result") or data.get("message") or "")
     if event.get("type") == "terminal":
         return _truncate(data.get("reason") or data.get("status") or "")
+    if event.get("type") == "decision":
+        return _truncate("%s \u2014 %s (risk %s)" % (
+            data.get("decision"), data.get("reason"), data.get("risk")))
+    if event.get("type") == "suspended":
+        return _truncate("suspended: %s" % (data.get("reason") or "awaiting approval"))
+    if event.get("type") == "approval":
+        return _truncate("approved=%s by %s" % (data.get("approved"), data.get("by")))
     if event.get("type") == "run_start":
         return _truncate(data.get("panel") or data.get("mode") or "")
     return _truncate(data.get("summary") or data.get("message") or "")
@@ -359,6 +366,11 @@ def render(journal_path: str, out_path: str, title: str = "Bantay run") -> str:
     parent = os.path.dirname(os.path.abspath(out_path))
     if parent:
         os.makedirs(parent, exist_ok=True)
-    with open(out_path, "w", encoding="utf-8") as handle:
+    fd = os.open(out_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as handle:
         handle.write(document)
+    try:
+        os.chmod(out_path, 0o600)  # the trace carries record text
+    except OSError:
+        pass
     return out_path

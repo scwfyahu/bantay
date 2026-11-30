@@ -1,6 +1,6 @@
 # tests
 
-`python bantay.py test` — 67 tests on a bare Python 3.12, no pytest, no pip, no network,
+`python bantay.py test` — 69 tests on a bare Python 3.12, no pytest, no pip, no network,
 under two seconds. `python -m pytest tests/ -q` works too if you have pytest.
 
 | file | covers |
