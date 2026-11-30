@@ -113,7 +113,7 @@ def cmd_verify(args) -> int:
     if not os.path.exists(path):
         print("error: no journal at %s" % path, file=sys.stderr)
         return 1
-    result = verify(path, require_terminal=not args.allow_unsealed)
+    result = verify(path, require_terminal=args.require_finished)
     print(json.dumps(result))
     return 0 if result["ok"] else 3
 
@@ -131,6 +131,8 @@ def cmd_approve(args) -> int:
         print("error: %s" % exc, file=sys.stderr)
         return 1
     print(json.dumps(result))
+    if not result.get("ok", True):
+        return 3
     return 0 if result["status"] in ("done", "cancelled") else 3
 
 
@@ -272,8 +274,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     v = sub.add_parser("verify", help="recompute the journal hash chain")
     v.add_argument("run_id")
-    v.add_argument("--allow-unsealed", action="store_true",
-                   help="accept a journal with no terminal event (still-running or crashed)")
+    v.add_argument("--require-finished", action="store_true",
+                   help="also require a terminal event whose status is not needs_human")
     _add_common(v)
     v.set_defaults(func=cmd_verify)
 

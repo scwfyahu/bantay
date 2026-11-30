@@ -68,14 +68,19 @@ def _cost_usd(usage: dict | None) -> float:
         per_1k = float(os.environ.get("BANTAY_PRICE_PER_1K_USD", "0") or 0)
     except ValueError:
         per_1k = 0.0
-    tokens = 0
-    for key in ("prompt_tokens", "completion_tokens", "total_tokens"):
+    def _n(key):
         try:
-            tokens += int(usage.get(key) or 0)
+            value = int(usage.get(key) or 0)
         except (TypeError, ValueError):
-            pass
-    if usage.get("total_tokens") and not (usage.get("prompt_tokens") or usage.get("completion_tokens")):
-        tokens = int(usage["total_tokens"])
+            return 0
+        return max(0, value)  # a negative usage figure must not credit the budget
+
+    total = _n("total_tokens")
+    prompt, completion = _n("prompt_tokens"), _n("completion_tokens")
+    # total already includes prompt + completion; summing all three double-counts.
+    tokens = total if total else prompt + completion
+    if per_1k < 0:
+        per_1k = 0.0
     return round(tokens / 1000.0 * per_1k, 6)
 
 
@@ -254,6 +259,8 @@ class LiveLLM:
                 body = json.dumps(payload).encode("utf-8")
                 last: Exception | None = None
                 for attempt in range(MAX_REPAIRS + 1):
+                    if getattr(policy, "kill_flag", None) and policy.kill_flag():
+                        raise PermissionError("kill switch fired before the request was sent")
                     req = urllib.request.Request(
                         url, data=body,
                         headers={"Content-Type": "application/json",

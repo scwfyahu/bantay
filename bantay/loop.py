@@ -99,8 +99,19 @@ def execute(cfg: RunConfig) -> dict:
             break
         if call.get("repair"):
             journal.append("llm_repair", {"note": call["repair"], "step": steps})
-        step_cost = float(call.get("cost_usd") or 0.0)
+        step_cost = max(0.0, float(call.get("cost_usd") or 0.0))
         cost += step_cost
+        if cost > cfg.max_cost_usd:
+            # The call that crossed the line is already paid for; stop before
+            # dispatching anything else or making another request.
+            journal.append("terminal", {"status": "budget_exceeded",
+                                        "reason": "max_cost %.2f" % cfg.max_cost_usd,
+                                        "steps": steps, "cost_usd": round(cost, 6),
+                                        "cost_basis": "reported usage x BANTAY_PRICE_PER_1K_USD"})
+            printer.done("budget_exceeded", "max_cost %.2f" % cfg.max_cost_usd, run_dir)
+            return {"run_id": run_id, "run_dir": run_dir, "status": "budget_exceeded",
+                    "reason": "max_cost %.2f" % cfg.max_cost_usd, "steps": steps,
+                    "exit": EXIT["budget_exceeded"]}
         if call.get("final") is not None:
             if steps == 0:
                 # A model that answers without doing anything is a failure,
@@ -282,13 +293,20 @@ def resume(run_dir: str, data_dir: str, approve: bool = False,
     journal_path = os.path.join(run_dir, "journal.jsonl")
     if not os.path.exists(journal_path):
         raise FileNotFoundError(journal_path)
-    chain = verify(journal_path, require_terminal=True)
+    chain = verify(journal_path)
     if not chain["ok"]:
         raise RuntimeError("refusing to resume an unverified journal: %s" % chain["reason"])
     state = replay(journal_path)
-    if state["status"] != "needs_human" or not state.get("pending_call"):
+    # The suspension must be the *last* event: an earlier terminal followed by
+    # a forged tail would otherwise let a second approve re-dispatch.
+    with open(journal_path, "r", encoding="utf-8") as fh:
+        events = [json.loads(line) for line in fh if line.strip()]
+    last = events[-1] if events else {}
+    if (state["status"] != "needs_human" or not state.get("pending_call")
+            or last.get("type") != "terminal"
+            or (last.get("data") or {}).get("status") != "needs_human"):
         return {"status": state["status"], "reason": "nothing awaits approval",
-                "run_id": state.get("run_id"), "approved": False}
+                "run_id": state.get("run_id"), "approved": False, "ok": False}
     run_id = state.get("run_id") or os.path.basename(run_dir)
     call = state["pending_call"]
     journal = Journal(journal_path, run_id)

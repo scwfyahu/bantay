@@ -26,7 +26,10 @@ def _write_private(path: str, text: str) -> None:
         os.makedirs(os.path.dirname(path), mode=0o700, exist_ok=True)
     except OSError:
         pass
-    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC
+    if hasattr(os, "O_NOFOLLOW"):
+        flags |= os.O_NOFOLLOW
+    fd = os.open(path, flags, 0o600)
     with os.fdopen(fd, "w", encoding="utf-8") as fh:
         fh.write(text)
     try:
@@ -336,8 +339,10 @@ def _draft_brief(ctx: Context, patient_id: str, claims: list[dict]) -> dict:
                                        "retryable": False}}
     out_dir = os.path.join(ctx.run_dir, "briefs")
     os.makedirs(out_dir, exist_ok=True)
-    path = os.path.abspath(os.path.join(out_dir, patient_id + ".md"))
-    if os.path.commonpath([path, os.path.abspath(out_dir)]) != os.path.abspath(out_dir):
+    path = os.path.realpath(os.path.join(out_dir, patient_id + ".md"))
+    # realpath resolves symlinks: a symlinked briefs/ or a planted link at the
+    # target file must not be able to redirect a clinical write.
+    if os.path.commonpath([path, os.path.realpath(out_dir)]) != os.path.realpath(out_dir):
         return {"ok": False, "error": {"code": "invalid_arguments",
                                        "message": "patient_id escapes the briefs directory",
                                        "retryable": False}}
@@ -346,6 +351,12 @@ def _draft_brief(ctx: Context, patient_id: str, claims: list[dict]) -> dict:
 
 
 def _escalate(ctx: Context, patient_id: str, reason: str, severity: str) -> dict:
+    # The reason lands in a FHIR Task that a clinician reads: it gets the same
+    # dose-language guard as a brief, not a free pass.
+    if ctx.policy.dosing_hits(reason):
+        return {"ok": False, "error": {"code": "blocked_dosing",
+                                       "message": "escalation reason contains dosing language",
+                                       "retryable": False}}
     if ctx.policy.kill_flag() or _cancelled(ctx):
         return {"ok": False, "error": {"code": "cancelled",
                                        "message": "kill switch: write refused", "retryable": False}}
@@ -355,7 +366,9 @@ def _escalate(ctx: Context, patient_id: str, reason: str, severity: str) -> dict
         "intent": "order",
         # "routine" for a high-severity finding was a triage inversion: a NEWS2
         # of 18 (severity "high") must not wait in a routine queue.
-        "priority": "urgent" if severity in ("critical", "high") else "routine",
+        # FHIR priority ladder: stat > urgent > asap > routine. A critical value
+        # and a NEWS2 "high" must not land in the same queue.
+        "priority": {"critical": "stat", "high": "urgent"}.get(severity, "asap"),
         "for": {"reference": "Patient/" + patient_id},
         "focus": {"reference": "Patient/" + patient_id},
         "requester": {"reference": "Device/bantay", "display": "Bantay pre-clinic agent"},
@@ -399,6 +412,10 @@ def _notify_patient(ctx: Context, patient_id: str, message: str) -> dict:
     if not getattr(ctx, "approved", False):
         return {"ok": False, "error": {"code": "requires_human",
                                        "message": "notify_patient is the approval gate",
+                                       "retryable": False}}
+    if ctx.policy.dosing_hits(message):
+        return {"ok": False, "error": {"code": "blocked_dosing",
+                                       "message": "patient message contains dosing language",
                                        "retryable": False}}
     if _cancelled(ctx) or ctx.policy.kill_flag():
         return {"ok": False, "error": {"code": "cancelled",

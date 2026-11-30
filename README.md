@@ -71,9 +71,9 @@ The committed run is not under `runs/` (that directory is gitignored). To check 
 shipped audit trail exactly as a judge would:
 
 ```bash
-python bantay.py verify run-20261130T090000-cd2a90 --out traces
-python bantay.py replay run-20261130T090000-cd2a90 --out traces
-python bantay.py trace  run-20261130T090000-cd2a90 --out traces   # re-render trace.html
+python bantay.py verify run-20261130T090000-4e144a --out traces
+python bantay.py replay run-20261130T090000-4e144a --out traces
+python bantay.py trace  run-20261130T090000-4e144a --out traces   # re-render trace.html
 ```
 
 **No API key, no Docker, no Java, no database server, no network.** The repo ships 40
@@ -124,18 +124,19 @@ otherwise.
 
 ## What you should see
 
-Real output from the committed run (`traces/run-20261130T090000-cd2a90/`):
+Real output from the committed run (`traces/run-20261130T090000-4e144a/`):
 
 ```
-  0.0s   1 ✓ list_appointments  {"window_hours": 24}    {"count": 7, "panel_scanned": 40}
-  0.0s   2 ✓ get_patient_record {"patient_id": "P001"}
-  0.0s   3 ✓ assess_rules       {"patient_id": "P001"}  {"count": 2}
-  0.0s   4 ✓ escalate           {"patient_id": "P001"}  {"task_id": "task-425032da5b08"}
-  0.0s   5 ✓ draft_brief        {"patient_id": "P001"}  {"rendered": 2, "dropped": 0}
+  0.0s   1 → list_appointments  {"window_hours": 24}      risk=read
+  0.0s   1 ✓ list_appointments  {"window_hours": 24}      {"count": 7}                       $0.0000
+  0.0s   2 → get_patient_record {"patient_id": "P001"}    risk=read
+  0.0s   3 ✓ assess_rules       {"patient_id": "P001"}    {"count": 6, "patient_id": "P001"}
+  0.0s   4 ✓ escalate           {"patient_id": "P001"}    {"deduped": false, "task_id": "task-…"}
+  0.0s   5 ✓ draft_brief        {"patient_id": "P001"}    {"rendered": 2, "dropped": 0}
   ...
-  0.0s  28 ✗ notify_patient     {...}                   ← the one and only gate
+  0.0s  28 ✗ notify_patient     {...}                     ← the one and only gate
 
-NEEDS_HUMAN  notify_patient awaits approval  (0.2s)
+NEEDS_HUMAN  notify_patient awaits approval  (0.1s)
 ```
 
 Seven briefs, five escalation `Task`s, 28 steps, `verify` reports `chain OK`, and the
@@ -190,16 +191,17 @@ narrative to choose a tool, so hostile text has no route into a decision by cons
 Everything above is implemented and tested — this is not a plan.
 
 - `bantay.py` + `bantay/` — the loop, hash-chained journal, tool registry, policy engine,
-  rules, brief renderer, TUI, live monitor and trace viewer (~3,800 lines including the
+  rules, brief renderer, TUI, live monitor and trace viewer (~4,000 lines including the
 guard modules).
 - `data/` — 40 synthetic patients (`seed.py` regenerates them byte-identically), cohort
   outcomes and Metro Manila facilities.
-- `tests/` — 51 tests: rules, stats, journal tampering, allowlist/schema rejection, the
-  dosing block, brief anchoring, the mock run end-to-end, and the trap pack.
+- `tests/` — 67 tests: rules and units, stats, journal tampering/truncation/downgrade,
+  allowlist and schema rejection, dose-language bypasses, path containment, dry-run,
+  approval resume, brief anchoring, the mock run end-to-end, and both trap packs.
 - `tools/demo_video.py` — renders the demo from `traces/`; no footage is stored or faked.
 - `tools/official_trap_pack.py` + `tools/minipytest.py` — the official-pack runner and a
   pytest-free test runner, so a judge needs neither the pack tooling nor pip.
-- `traces/run-20261130T090000-cd2a90/` — a real committed run: `journal.jsonl`,
+- `traces/run-20261130T090000-4e144a/` — a real committed run: `journal.jsonl`,
   `briefs/*.md`, `escalations.jsonl`, and `trace.html` (self-contained, chain verified).
 - `docs/PLAN.md` — the pre-kickoff plan, kept for the record.
 - `docs/SPEC.md` — the buildable spec the code was written against.
@@ -210,7 +212,7 @@ guard modules).
 |---|---|
 | Public repo, OSI-approved licence | MIT, `LICENSE`; https://github.com/scwfyahu/bantay |
 | Demo ≤3 min, one unattended run, trigger to result | [`demo/bantay-demo.mp4`](demo/bantay-demo.mp4) (1:45) |
-| Runs in <15 min from the README, no keys | `python bantay.py run --mock` — one command, under a second; `python bantay.py test` runs the 51 tests with no pytest install |
+| Runs in <15 min from the README, no keys | `python bantay.py run --mock` — one command, under a second; `python bantay.py test` runs the 67 tests with no pytest install |
 | `.env.example`, no secrets | [`.env.example`](.env.example); history scanned clean; `BANTAY_JOURNAL_KEY` keys the audit chain |
 | It acts through real tools | 11 tools; `escalate` writes FHIR `Task`s to `escalations.jsonl` |
 | Trace of what it saw, decided, called | `traces/<run_id>/journal.jsonl` + `trace.html` |

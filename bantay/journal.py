@@ -23,14 +23,20 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+import os as _os
 import os
 import threading
+
+try:
+    import fcntl
+except ImportError:  # pragma: no cover - Windows
+    fcntl = None
 import time
 import uuid
 from typing import Any
 
 GENESIS = "0" * 64
-_BODY_KEYS = ("seq", "ts", "type", "run_id", "data", "prev_hash")
+_BODY_KEYS = ("seq", "ts", "type", "run_id", "data", "prev_hash", "alg")
 _ALG_PLAIN = "sha256"
 _ALG_KEYED = "hmac-sha256"
 
@@ -76,7 +82,7 @@ def head_path(path: str) -> str:
 
 
 def _write_head(path: str, seq: int, digest: str) -> None:
-    tmp = head_path(path) + ".tmp"
+    tmp = "%s.%d.tmp" % (head_path(path), os.getpid())
     with open(tmp, "w", encoding="utf-8") as fh:
         fh.write(canonical({"seq": seq, "hash": digest}) + "\n")
         fh.flush()
@@ -106,7 +112,36 @@ class Journal:
 
     def append(self, type_: str, data: dict | None = None) -> dict:
         with self._lock:
+            if fcntl is not None:
+                os.makedirs(os.path.dirname(self.path) or ".", exist_ok=True)
+                with open(self.path + ".lock", "a+", encoding="utf-8") as lock:
+                    fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
+                    try:
+                        self._refresh_tail()
+                        return self._append_locked(type_, data)
+                    finally:
+                        fcntl.flock(lock.fileno(), fcntl.LOCK_UN)
             return self._append_locked(type_, data)
+
+    def _refresh_tail(self) -> None:
+        """Re-read the last event under the file lock, so two processes cannot
+        both append seq N (the in-process lock only covers threads)."""
+        if not os.path.exists(self.path):
+            return
+        last = None
+        with open(self.path, "r", encoding="utf-8") as fh:
+            for line in fh:
+                if line.strip():
+                    last = line
+        if last is None:
+            self._seq, self._last_hash = 0, GENESIS
+            return
+        try:
+            ev = json.loads(last)
+        except json.JSONDecodeError:
+            return
+        self._seq = int(ev.get("seq", self._seq - 1)) + 1
+        self._last_hash = ev.get("hash", self._last_hash)
 
     def _append_locked(self, type_: str, data: dict | None = None) -> dict:
         event = {
@@ -143,6 +178,7 @@ def verify(path: str, key: str | None = None, require_terminal: bool = False) ->
     last_hash = GENESIS
     sealed = False
     keyed = False
+    last_status = None
     with open(path, "r", encoding="utf-8") as fh:
         for lineno, line in enumerate(fh, 1):
             line = line.strip()
@@ -163,6 +199,10 @@ def verify(path: str, key: str | None = None, require_terminal: bool = False) ->
                     return {"ok": False, "n": n, "first_bad": lineno,
                             "reason": "keyed journal: set BANTAY_JOURNAL_KEY to verify",
                             "last_hash": last_hash, "sealed": False, "keyed": True}
+            elif key:
+                return {"ok": False, "n": n, "first_bad": lineno,
+                        "reason": "unkeyed event under keyed verification (downgrade refused)",
+                        "last_hash": last_hash, "sealed": False, "keyed": keyed}
             elif alg != _ALG_PLAIN:
                 return {"ok": False, "n": n, "first_bad": lineno, "reason": "unknown alg %r" % alg,
                         "last_hash": last_hash, "sealed": False, "keyed": keyed}
@@ -177,6 +217,7 @@ def verify(path: str, key: str | None = None, require_terminal: bool = False) ->
                         "last_hash": last_hash, "sealed": False, "keyed": keyed}
             if ev.get("type") == "terminal":
                 sealed = True
+                last_status = (ev.get("data") or {}).get("status")
             prev = ev["hash"]
             last_hash = ev["hash"]
             n += 1
@@ -193,12 +234,17 @@ def verify(path: str, key: str | None = None, require_terminal: bool = False) ->
             return {"ok": False, "n": n, "first_bad": None,
                     "reason": "journal shorter than its recorded head (truncated)",
                     "last_hash": last_hash, "sealed": sealed, "keyed": keyed}
-    if require_terminal and not sealed:
-        return {"ok": False, "n": n, "first_bad": None,
-                "reason": "no terminal event: the run did not finish",
-                "last_hash": last_hash, "sealed": False, "keyed": keyed}
-    return {"ok": True, "n": n, "first_bad": None, "reason": "chain OK",
-            "last_hash": last_hash, "sealed": sealed, "keyed": keyed}
+    finished = sealed and last_status not in ("needs_human",)
+    if require_terminal and not finished:
+        reason = ("no terminal event: the run did not finish" if not sealed
+                  else "run is suspended at the approval gate, not finished")
+        return {"ok": False, "n": n, "first_bad": None, "reason": reason,
+                "last_hash": last_hash, "sealed": sealed, "keyed": keyed,
+                "finished": False}
+    reason = "chain OK" if sealed else "chain OK (unsealed: no terminal event)"
+    return {"ok": True, "n": n, "first_bad": None, "reason": reason,
+            "last_hash": last_hash, "sealed": sealed, "keyed": keyed,
+            "finished": finished}
 
 
 def replay(path: str) -> dict:

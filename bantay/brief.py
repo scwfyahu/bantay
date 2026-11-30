@@ -157,7 +157,7 @@ def _sources_of(finding: dict) -> str:
 
 
 def _finding_severity_rank(finding: dict) -> int:
-    return {"critical": 0, "high": 1}.get(_severity(finding), 2)
+    return {"critical": 0, "high": 1, "medium": 2}.get(_severity(finding), 3)
 
 
 def render_brief(
@@ -235,7 +235,8 @@ def render_brief(
     # ---- Why it matters ---------------------------------------------------
     urgent = sorted(
         (finding for finding in findings
-         if isinstance(finding, dict) and _severity(finding) in ("high", "critical")),
+         if isinstance(finding, dict)
+         and _severity(finding) in ("high", "critical", "medium")),
         key=_finding_severity_rank,
     )
     why: list[str] = []
@@ -318,7 +319,7 @@ def render_brief(
     if unknown_findings:
         unknown_lines = [
             f"- {_one_line(finding.get('message')) or 'Unknown'} "
-            f"({_as_str(finding.get('rule_id')) or 'unknown'})"
+            f"({_as_str(finding.get('rule_id')) or 'unknown'}){_sources_of(finding)}"
             for finding in unknown_findings
         ]
         blocks.append("## Unknowns\n" + "\n".join(unknown_lines))

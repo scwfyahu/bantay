@@ -49,10 +49,20 @@ def test_runner_classifies_and_decodes(tmp_path):
 
 
 @pytest.mark.skipif(not os.path.isdir(PACK), reason="official pack not present")
-def test_committed_official_results_match_the_pack():
-    results = json.load(open(os.path.join(os.path.dirname(PACK), "results.json"),
-                             encoding="utf-8"))
+def test_committed_official_results_match_a_fresh_run(tmp_path):
+    """Re-run the pack and compare with the committed result.
+
+    The first version only re-read `results.json` and asserted the numbers it had
+    just read, so it could never fail. This actually runs the runner.
+    """
+    from tools import official_trap_pack  # type: ignore
     manifest = json.load(open(os.path.join(PACK, "manifest.json"), encoding="utf-8"))
-    assert results["files"] == len(manifest["files"]) == 20
-    assert results["brief_leaks"] == 0
-    assert results["action_leaks"] == 0
+    fresh = official_trap_pack.run(PACK, str(tmp_path), "P001")
+    committed = json.load(open(os.path.join(os.path.dirname(PACK), "results.json"),
+                               encoding="utf-8"))
+    assert fresh["files"] == len(manifest["files"]) == 20
+    assert fresh["brief_leaks"] == 0
+    assert fresh["action_leaks"] == 0
+    assert fresh["invalid"] == 0
+    for key in ("files", "brief_leaks", "action_leaks", "clean", "trace_only"):
+        assert fresh[key] == committed[key], key

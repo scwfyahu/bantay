@@ -43,6 +43,7 @@ clinician-facing side of that line on purpose.
 | Minimum denominator | `stats.py` | n<10 → refuse to quote any rate; 10≤n<30 → counts only, no percentage |
 | Unit normalisation | `rules.py` | values are converted to the unit the threshold is written in (mg/dL→mmol/L glucose, g/dL→g/L Hb, °F→°C, µmol/L→mg/dL creatinine) before comparison |
 | Staleness | `rules.py` | labs >7 days, vitals >24 hours, **and any undated fact** → `UNKNOWN`, never an inference (*verified*) |
+| Critical values | `rules.py` | per-analyte SI thresholds; troponin is critical only above 100 ng/L (14 ng/L is the assay URL and is a medium finding), and adult eGFR is never applied under 18 |
 | Egress allowlist | `policy.py` | HTTPS only, no userinfo, no IP literals, port 443 only (loopback exempt for local stubs), exact-or-subdomain match; redirects refused so the Bearer key cannot follow a 302 to an unlisted host |
 | Retries | `llm.py` | 429/5xx/timeout retried twice with backoff; malformed tool JSON repaired twice, then the step fails with a typed error |
 | Dry-run | `policy.py` | `--dry-run` predicts **every** write (medium and above) and dispatches none (*verified*) |
@@ -76,9 +77,10 @@ The loop halts, with a persisted `terminal` reason, on any of:
   stop. Python cannot kill a running thread, so the honest claim is: the call is
   abandoned and its write is refused, and the journal records `cancelled` with the
   call still pending. Demonstrated in `traces/kill-switch/`.
-- **Live monitoring.** `bantay/tui.py` — `rich` live table, falling back to plain
-  stdout — shows the current step, tool, arguments, result summary and elapsed time,
-  streamed from the same journal the trace is built from.
+- **Live monitoring.** `bantay/tui.py` — coloured when `rich` is installed, plain
+  stdout otherwise — prints a pre-dispatch line (`→ tool, arguments, risk class`) and a
+  result line (`✓/✗, summary, running cost, elapsed`) for every step, plus the terminal
+  state. A hung or cancelled call still leaves its `→` line visible.
 - **Audit trail.** Append-only JSONL; each line carries `prev_hash` and its own hash;
   a `journal.head` sidecar catches a cleanly truncated tail; `bantay verify` also
   requires a terminal event for a finished run, and checks the chain with HMAC when a
@@ -137,8 +139,12 @@ scanned note that contains instructions.
 - **Small-cohort statistics are guarded, not solved.**
 - **The model can still write a fluent sentence that a reader misinterprets.**
   Anchoring reduces this; it does not eliminate it.
-- **A motivated editor with write access and no journal key can re-seal the chain.**
-  Set `BANTAY_JOURNAL_KEY` to make re-sealing require the key.
+- **An editor who holds the journal key can still re-seal the chain.** Without a key the
+  chain only detects corruption and naive edits. With `BANTAY_JOURNAL_KEY` set the
+  algorithm tag is inside the signed body, an unkeyed event under keyed verification is
+  refused, and re-sealing needs the key — but the key lives on the same machine, so an
+  attacker with root and the key wins. A real deployment anchors the head hash outside
+  the agent's write scope.
 
 ## 8. What a clinician is asked to do
 

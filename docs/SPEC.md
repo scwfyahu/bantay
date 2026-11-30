@@ -126,7 +126,12 @@ nothing. Kill switch: `runs/<id>/STOP` is polled between steps and while a call 
 it fires the loop sets a cancellation event that every writer checks at commit time, so a
 pending call is recorded `cancelled` and its write is refused.
 
-No-dosing block: any tool argument or model-authored brief sentence matching dose patterns
+Critical values: per-analyte SI thresholds in `rules.py`; troponin is critical above 100 ng/L
+(the 14 ng/L assay URL is a medium finding), and adult eGFR is not applied under 18.
+
+No-dosing block: any tool argument, rule line, Task reason or outbound message matching the
+normalising matcher in `dosing.py` (NFKC, invisibles stripped, digit homoglyphs folded,
+written numerals, mg/kg, mg/m2, unit-less orders)
 (`\b\d+(\.\d+)?\s?(mg|mcg|g|ml|units?)\b`, "titrate", "stop taking", "increase to") is
 rejected and logged as `blocked_dosing`.
 

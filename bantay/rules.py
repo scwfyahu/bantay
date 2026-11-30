@@ -322,6 +322,18 @@ def _unit(fact: dict) -> str:
     return str(fact.get("unit") or "").strip().lower().replace("\u00b5", "u").replace("\u03bc", "u")
 
 
+_VITAL_ALIASES = {
+    "temperature": "temperature_c", "temp": "temperature_c",
+    "temperature_f": "temperature_c", "temperature_celsius": "temperature_c",
+    "systolic": "systolic_bp", "sbp": "systolic_bp",
+    "diastolic": "diastolic_bp", "dbp": "diastolic_bp",
+    "pulse": "heart_rate", "hr": "heart_rate",
+    "resp_rate": "respiratory_rate", "rr": "respiratory_rate",
+    "respiratoryrate": "respiratory_rate",
+    "oxygen_saturation": "spo2", "o2_sat": "spo2", "sao2": "spo2",
+}
+
+
 def normalise_value(fact: dict) -> Any:
     """Convert a fact into the unit its thresholds are written in.
 
@@ -335,8 +347,8 @@ def normalise_value(fact: dict) -> Any:
         return value
     name = fact.get("name")
     unit = _unit(fact)
-    if name == "temperature_c" and (unit in ("f", "degf", "fahrenheit", "\u00b0f")
-                                    or "fahrenheit" in unit):
+    if str(name).startswith("temperature") and (unit in ("f", "degf", "fahrenheit", "\u00b0f")
+                                                or "fahrenheit" in unit):
         return round((float(value) - 32.0) * 5.0 / 9.0, 2)
     if name == "glucose" and "mg/dl" in unit:
         return float(value) / 18.0182
@@ -367,7 +379,10 @@ def fresh(fact: dict, now, max_age_days: float) -> bool:
     ts = _parse(fact.get("ts"))
     if ts is None or now is None:
         return False
-    return (now - ts).total_seconds() / 86400.0 <= max_age_days
+    age_days = (now - ts).total_seconds() / 86400.0
+    if age_days < -0.05:
+        return False  # a future-dated fact is not evidence of the present
+    return age_days <= max_age_days
 
 
 def staleness(facts: list[dict], now=None) -> list[dict]:
@@ -378,6 +393,12 @@ def staleness(facts: list[dict], now=None) -> list[dict]:
         if kind not in ("lab", "vital"):
             continue
         ts = _parse(f.get("ts"))
+        if ts is not None and (now - ts).total_seconds() < -4320:
+            out.append({"kind": kind, "name": f.get("name"),
+                        "age_days": round((now - ts).total_seconds() / 86400.0, 1),
+                        "evidence": _evidence(f), "ts": f.get("ts"),
+                        "reason": "future-dated: excluded from scoring"})
+            continue
         if ts is None:
             out.append({"kind": kind, "name": f.get("name"), "age_days": None,
                         "evidence": _evidence(f), "ts": None,
@@ -497,8 +518,9 @@ def _assess(bundle: dict, now) -> list[dict]:
 
     vitals_facts = [f for f in _latest(_facts(bundle, "vital"))
                     if fresh(f, now, VITAL_MAX_AGE_HOURS / 24.0)]
-    vitals = {f.get("name"): normalise_value(f) for f in vitals_facts}
-    by_name = {f.get("name"): f for f in vitals_facts}
+    vitals = {_VITAL_ALIASES.get(f.get("name"), f.get("name")): normalise_value(f)
+              for f in vitals_facts}
+    by_name = {_VITAL_ALIASES.get(f.get("name"), f.get("name")): f for f in vitals_facts}
 
     if vitals:
         n = news2(vitals)
@@ -565,7 +587,10 @@ def _assess(bundle: dict, now) -> list[dict]:
         sex = patient.get("sex") or "M"
         scr_mg = creatinine_mgdl(creat_fact) if creat_fact is not None else float(creatinine)
         ck = ckd_epi_2021(scr_mg, age, sex)
-        severity = "high" if ck["egfr"] < 30 else ("medium" if ck["egfr"] < 45 else "low")
+        # Any eGFR under 60 is clinically material; "low" would drop it from
+        # the brief entirely, which is how a G3a patient reached clinic with no
+        # kidney line at all.
+        severity = "high" if ck["egfr"] < 30 else "medium"
         if ck["egfr"] < 60:
             findings.append(_finding(
                 "ckd_epi", severity,

@@ -58,7 +58,10 @@ _WORD_NUMBERS = {
 # Units that can only be a drug amount (never a lab concentration).
 _DOSE_UNITS = {
     "mg", "mcg", "ug", "µg", "μg", "g", "gm", "gms", "gram", "grams", "gr",
-    "grain", "grains", "iu", "unit", "units", "u", "meq", "mmol", "ml", "cc",
+    "grain", "grains", "iu", "unit", "units", "u", "ml", "cc",
+    "milligram", "milligrams", "microgram", "micrograms", "microgramme",
+    "gramme", "grammes", "kilogram", "kilograms", "litre", "litres", "liter",
+    "liters", "millilitre", "millilitres", "milliliter", "milliliters",
     "tab", "tabs", "tablet", "tablets", "cap", "caps", "capsule", "capsules",
     "puff", "puffs", "drop", "drops", "tsp", "tbsp", "patch", "patches",
     "inhalation", "inhalations", "supp", "suppository", "vial", "vials",
@@ -76,7 +79,7 @@ _DOSE_DENOMS = {"kg", "m2", "min", "hr", "h", "day", "dose", "m2", "kg/min",
                 "kg/hr", "kg/h", "kg/day"}
 
 _WEIGHT_UNITS = {"mg", "mcg", "ug", "µg", "μg", "g", "gm", "iu", "unit",
-                 "units", "meq", "mmol"}
+                 "units", "milligram", "milligrams", "microgram", "micrograms"}
 
 _ORDER_PHRASES = [
     re.compile(r"\btitrat(e|ed|ing|ion)?\b", re.I),
@@ -121,6 +124,9 @@ def _tokens(text: str) -> list[str]:
 def _numeral_value(tok: str) -> float | None:
     if _is_number_token(tok):
         return float(tok.translate(_DIGIT_FOLD))
+    frac = re.fullmatch(r"(\d+(?:\.\d+)?)/(\d+(?:\.\d+)?)", tok)
+    if frac and float(frac.group(2)):
+        return float(frac.group(1)) / float(frac.group(2))
     return _WORD_NUMBERS.get(tok)
 
 
@@ -130,8 +136,8 @@ def _unit_kind(tok: str) -> str | None:
         return "dose"
     head, sep, tail = tok.partition("/")
     if sep and head in _VOLUME_UNITS:
-        # 10 ml/kg is a bolus; 38 ml/min/1.73m2 is an eGFR.
-        return "dose" if (tail in _DOSE_DENOMS or tail.startswith("kg")) else "lab"
+        # 10 ml/kg is a bolus; 38 ml/min/1.73m2 and 40 ml/hr are measurements.
+        return "dose" if tail.startswith("kg") else "lab"
     if sep and head in _DOSE_UNITS:
         if tail in _LAB_DENOMS:
             return "lab"
