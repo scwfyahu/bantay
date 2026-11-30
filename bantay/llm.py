@@ -281,8 +281,13 @@ class LiveLLM:
         return _Client()
 
     def next_call(self, messages: list[dict], tools: list[dict], policy) -> dict:
+        try:
+            max_tokens = int(os.environ.get("BANTAY_MAX_TOKENS", "1024") or 1024)
+        except ValueError:
+            max_tokens = 1024
         payload = {"model": self.model, "messages": messages, "tools": tools,
-                   "tool_choice": "auto", "temperature": 0}
+                   "tool_choice": "auto", "temperature": 0,
+                   "max_tokens": max(64, min(max_tokens, 32768))}
         data = self._client(policy).post(self.base_url + "/chat/completions", payload)
         choice = (data.get("choices") or [{}])[0] if isinstance(data, dict) else {}
         if not isinstance(choice, dict):

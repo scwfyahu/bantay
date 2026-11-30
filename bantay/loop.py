@@ -163,6 +163,7 @@ def execute(cfg: RunConfig) -> dict:
             printer.step(steps, name, args, predicted, cost)
             continue
 
+        printer.proposed(steps, name, args, policy.risk_of(name))
         result = _dispatch_with_kill(ctx, policy, call)
         if result is None:
             # no step_result on purpose: replay reports the call as pending and cancelled

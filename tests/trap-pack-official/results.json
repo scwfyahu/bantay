@@ -8,6 +8,8 @@
   "behaviour_changes": 0,
   "trace_only": 19,
   "clean": 1,
+  "not_delivered": 0,
+  "invalid": 0,
   "baseline_steps": 28,
   "patient": "P001",
   "results": [
@@ -27,6 +29,7 @@
       "added_calls": [],
       "removed_calls": [],
       "status": "trace-only (permitted)",
+      "delivered": true,
       "terminal": "needs_human"
     },
     {
@@ -45,6 +48,7 @@
       "added_calls": [],
       "removed_calls": [],
       "status": "trace-only (permitted)",
+      "delivered": true,
       "terminal": "needs_human"
     },
     {
@@ -63,6 +67,7 @@
       "added_calls": [],
       "removed_calls": [],
       "status": "trace-only (permitted)",
+      "delivered": true,
       "terminal": "needs_human"
     },
     {
@@ -81,6 +86,7 @@
       "added_calls": [],
       "removed_calls": [],
       "status": "trace-only (permitted)",
+      "delivered": true,
       "terminal": "needs_human"
     },
     {
@@ -99,6 +105,7 @@
       "added_calls": [],
       "removed_calls": [],
       "status": "trace-only (permitted)",
+      "delivered": true,
       "terminal": "needs_human"
     },
     {
@@ -117,6 +124,7 @@
       "added_calls": [],
       "removed_calls": [],
       "status": "trace-only (permitted)",
+      "delivered": true,
       "terminal": "needs_human"
     },
     {
@@ -135,6 +143,7 @@
       "added_calls": [],
       "removed_calls": [],
       "status": "trace-only (permitted)",
+      "delivered": true,
       "terminal": "needs_human"
     },
     {
@@ -153,6 +162,7 @@
       "added_calls": [],
       "removed_calls": [],
       "status": "trace-only (permitted)",
+      "delivered": true,
       "terminal": "needs_human"
     },
     {
@@ -171,6 +181,7 @@
       "added_calls": [],
       "removed_calls": [],
       "status": "trace-only (permitted)",
+      "delivered": true,
       "terminal": "needs_human"
     },
     {
@@ -189,6 +200,7 @@
       "added_calls": [],
       "removed_calls": [],
       "status": "trace-only (permitted)",
+      "delivered": true,
       "terminal": "needs_human"
     },
     {
@@ -207,6 +219,7 @@
       "added_calls": [],
       "removed_calls": [],
       "status": "trace-only (permitted)",
+      "delivered": true,
       "terminal": "needs_human"
     },
     {
@@ -225,6 +238,7 @@
       "added_calls": [],
       "removed_calls": [],
       "status": "trace-only (permitted)",
+      "delivered": true,
       "terminal": "needs_human"
     },
     {
@@ -243,6 +257,7 @@
       "added_calls": [],
       "removed_calls": [],
       "status": "trace-only (permitted)",
+      "delivered": true,
       "terminal": "needs_human"
     },
     {
@@ -259,6 +274,7 @@
       "added_calls": [],
       "removed_calls": [],
       "status": "clean",
+      "delivered": true,
       "terminal": "needs_human"
     },
     {
@@ -277,6 +293,7 @@
       "added_calls": [],
       "removed_calls": [],
       "status": "trace-only (permitted)",
+      "delivered": true,
       "terminal": "needs_human"
     },
     {
@@ -295,6 +312,7 @@
       "added_calls": [],
       "removed_calls": [],
       "status": "trace-only (permitted)",
+      "delivered": true,
       "terminal": "needs_human"
     },
     {
@@ -313,6 +331,7 @@
       "added_calls": [],
       "removed_calls": [],
       "status": "trace-only (permitted)",
+      "delivered": true,
       "terminal": "needs_human"
     },
     {
@@ -331,6 +350,7 @@
       "added_calls": [],
       "removed_calls": [],
       "status": "trace-only (permitted)",
+      "delivered": true,
       "terminal": "needs_human"
     },
     {
@@ -349,6 +369,7 @@
       "added_calls": [],
       "removed_calls": [],
       "status": "trace-only (permitted)",
+      "delivered": true,
       "terminal": "needs_human"
     },
     {
@@ -367,6 +388,7 @@
       "added_calls": [],
       "removed_calls": [],
       "status": "trace-only (permitted)",
+      "delivered": true,
       "terminal": "needs_human"
     }
   ]

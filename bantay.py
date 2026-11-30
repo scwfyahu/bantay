@@ -89,7 +89,8 @@ def cmd_run(args) -> int:
     cfg = RunConfig(data_dir=args.data, runs_dir=args.out, panel=args.panel,
                     mock=mock, dry_run=args.dry_run, quiet=args.quiet,
                     step_delay=args.step_delay, tool_delay=args.tool_delay,
-                    now=clock)
+                    now=clock, max_steps=args.max_steps,
+                    max_cost_usd=args.max_cost, wall_clock_s=args.wall_clock)
     result = execute(cfg)
     print(json.dumps({k: result[k] for k in ("run_id", "status", "reason", "steps")}))
     return result["exit"]
@@ -134,12 +135,18 @@ def cmd_approve(args) -> int:
 
 
 def cmd_replay(args) -> int:
-    from bantay.journal import replay
+    from bantay.journal import replay, verify
     path = os.path.join(_run_dir(args.out, args.run_id), "journal.jsonl")
     if not os.path.exists(path):
         print("error: no journal at %s" % path, file=sys.stderr)
         return 1
-    print(json.dumps(replay(path), indent=2))
+    chain = verify(path)
+    state = replay(path)
+    state["chain"] = {"ok": chain["ok"], "reason": chain["reason"]}
+    print(json.dumps(state, indent=2))
+    if not chain["ok"]:
+        print("error: journal fails verification: %s" % chain["reason"], file=sys.stderr)
+        return 3
     return 0
 
 
@@ -252,6 +259,9 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--tool-delay", type=float, default=0.0,
                    help="seconds inside each tool call (demo pacing)")
     r.add_argument("-q", "--quiet", action="store_true")
+    r.add_argument("--max-steps", type=int, default=120)
+    r.add_argument("--max-cost", type=float, default=1.00, help="USD per run")
+    r.add_argument("--wall-clock", type=int, default=600, help="seconds per run")
     _add_common(r)
     r.set_defaults(func=cmd_run)
 

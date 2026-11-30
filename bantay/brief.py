@@ -83,10 +83,12 @@ def anchor_ok(claim: dict, bundle: dict) -> bool:
 
 
 def blocked_dose_text(markdown: str) -> list[str]:
-    """Return every line of ``markdown`` that contains dosing language.
+    """Return every line of ``markdown`` that reads as a drug order or dose.
 
-    Matches a number+unit dose (the spec's regex), and the instruction phrases
-    "titrate", "stop taking" and "increase to".  Matching is case-insensitive.
+    Delegates to :mod:`bantay.dosing` so this renderer and the policy layer can
+    never drift apart again.  The check is deliberately conservative: a false
+    positive costs a sentence, a false negative puts a dose in a document that
+    says it never doses.
     """
     if not isinstance(markdown, str):
         return []
@@ -140,6 +142,18 @@ def _claim_line(claim: dict) -> str:
     record_id = _as_str(claim.get("record_id")) or "unknown"
     timestamp = _as_str(claim.get("timestamp")) or "unknown"
     return f"- {text} [source: {record_id} @{timestamp}]"
+
+
+def _sources_of(finding: dict) -> str:
+    """Record ids behind a rule finding, so a rule line is cited too."""
+    ids = []
+    for ev in finding.get("evidence") or []:
+        if isinstance(ev, dict):
+            rid = _as_str(ev.get("record_id"))
+            if rid and rid not in ids:
+                ids.append(rid)
+    return " [src: %s]" % ", ".join(ids) if ids else " [rule: %s]" % (
+        _as_str(finding.get("rule_id")) or "rule")
 
 
 def _finding_severity_rank(finding: dict) -> int:
@@ -227,7 +241,7 @@ def render_brief(
     why: list[str] = []
     for finding in urgent[:_ACTION_LIMIT]:
         message = _one_line(finding.get("message")) or _as_str(finding.get("rule_id")) or "Finding"
-        why.append(f"- [{_severity(finding)}] {message}")
+        why.append(f"- [{_severity(finding)}] {message}{_sources_of(finding)}")
     if not why:
         why = ["- No high-severity findings."]
 
@@ -238,6 +252,8 @@ def render_brief(
         if not isinstance(finding, dict):
             continue
         severity = _severity(finding)
+        if _as_str(finding.get("rule_id")) == "missing":
+            continue  # absent data belongs in Unknowns, not in the action list
         if severity not in ("critical", "high", "unknown") and not _is_staleness(finding):
             continue
         rule_id = _as_str(finding.get("rule_id"))
@@ -252,11 +268,11 @@ def render_brief(
         message = _one_line(finding.get("message")) or _as_str(finding.get("rule_id")) or "Review finding"
         severity = _severity(finding)
         if severity == "critical":
-            actions.append(f"- Escalate now: {message}")
+            actions.append(f"- Escalate now: {message}{_sources_of(finding)}")
         elif severity == "high":
-            actions.append(f"- Act today: {message}")
+            actions.append(f"- Act today: {message}{_sources_of(finding)}")
         else:
-            actions.append(f"- Resolve: {message}")
+            actions.append(f"- Resolve: {message}{_sources_of(finding)}")
     if not actions:
         actions = ["- No urgent actions; routine review."]
 

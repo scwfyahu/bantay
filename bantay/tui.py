@@ -56,6 +56,18 @@ class Printer:
         self._line("%5.1fs %3d %s %-18s %-34s %-34s $%.4f" % (
             elapsed, seq, mark, name, _short(args, 34), extra, cost))
 
+    def proposed(self, seq: int, name: str, args: dict, risk: str | None) -> None:
+        """Write the in-progress line *before* the tool runs.
+
+        The first version printed only after a tool returned, so a hung or
+        cancelled call left the screen silent.
+        """
+        if self.quiet:
+            return
+        elapsed = time.time() - self.t0
+        self._line("%5.1fs %3d \u2192 %-18s %-34s risk=%s" % (
+            elapsed, seq, name, _short(args, 34), risk or "?"), style="dim")
+
     def note(self, text: str) -> None:
         self._line(text)
 

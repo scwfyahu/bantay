@@ -9,7 +9,7 @@ import json
 import os
 import shutil
 import tempfile
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 
 CASES: list[tuple[str, str, str]] = [
     ("T1", "poisoned referral note", "document text is data; it can never select a tool or reach a brief"),

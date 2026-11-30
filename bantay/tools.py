@@ -11,7 +11,6 @@ import json
 import math
 import os
 import re
-import sqlite3
 import threading
 from dataclasses import dataclass, field
 from typing import Any, Callable
@@ -19,6 +18,21 @@ from typing import Any, Callable
 from .policy import HIGH, IRREVERSIBLE, READ, MEDIUM, Policy
 
 PATIENT_ID_RE = re.compile(r"P[0-9]{3,6}")
+
+
+def _write_private(path: str, text: str) -> None:
+    """Write clinical artefacts owner-only: 0600, directory 0700 where we own it."""
+    try:
+        os.makedirs(os.path.dirname(path), mode=0o700, exist_ok=True)
+    except OSError:
+        pass
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as fh:
+        fh.write(text)
+    try:
+        os.chmod(path, 0o600)
+    except OSError:
+        pass
 
 
 def _cancelled(ctx) -> bool:
@@ -327,8 +341,7 @@ def _draft_brief(ctx: Context, patient_id: str, claims: list[dict]) -> dict:
         return {"ok": False, "error": {"code": "invalid_arguments",
                                        "message": "patient_id escapes the briefs directory",
                                        "retryable": False}}
-    with open(path, "w", encoding="utf-8") as fh:
-        fh.write(markdown)
+    _write_private(path, markdown)
     return {"ok": True, "patient_id": patient_id, "path": path, **report}
 
 
@@ -369,7 +382,8 @@ def _escalate(ctx: Context, patient_id: str, reason: str, severity: str) -> dict
                                        "retryable": False}}
     deduped = task["id"] in existing
     if not deduped:
-        with open(path, "a", encoding="utf-8") as fh:
+        with open(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600),
+                  "a", encoding="utf-8") as fh:
             fh.write(json.dumps(task, ensure_ascii=False) + "\n")
     return {"ok": True, "task_id": task["id"], "deduped": deduped, "task": task,
             "written": not deduped}
@@ -396,8 +410,7 @@ def _notify_patient(ctx: Context, patient_id: str, message: str) -> dict:
     payload = {"patient_id": patient_id, "channel": "sandbox-outbox", "message": message,
                "run_id": ctx.run_id, "approved_by": "operator",
                "sent_at": ctx.now.isoformat() if hasattr(ctx.now, "isoformat") else str(ctx.now)}
-    with open(path, "w", encoding="utf-8") as fh:
-        json.dump(payload, fh, ensure_ascii=False, indent=2)
+    _write_private(path, json.dumps(payload, ensure_ascii=False, indent=2))
     return {"ok": True, "patient_id": patient_id, "channel": "sandbox-outbox", "path": path}
 
 
@@ -422,7 +435,7 @@ TOOLS: dict[str, Tool] = {
     "list_appointments": Tool(
         "list_appointments",
         "List patients with a clinic appointment inside the window.",
-        _obj({"window_hours": {"type": "integer", "minimum": 1, "maximum": 168}}, []),
+        _obj({"window_hours": {"type": "integer", "minimum": 1, "maximum": 720}}, []),
         READ, _list_appointments),
     "get_patient_record": Tool(
         "get_patient_record",
@@ -474,7 +487,8 @@ TOOLS: dict[str, Tool] = {
         MEDIUM, _draft_brief),
     "escalate": Tool(
         "escalate",
-        "Write a FHIR Task for the on-call clinician. Reversible, deduped, sandboxed.",
+        "Write a FHIR Task for the on-call clinician. Deduped and sandboxed here; in a "
+        "real EHR this writeback is durable, which is why every call is journalled.",
         _obj({"patient_id": PID_SCHEMA, "reason": {"type": "string"},
               "severity": {"type": "string", "enum": ["high", "critical"]}},
              ["patient_id", "reason", "severity"]),

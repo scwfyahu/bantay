@@ -50,8 +50,9 @@ The second loop is optional to the demo. The first is the product.
 
 [`demo/bantay-demo.mp4`](demo/bantay-demo.mp4) — 1:45, under the 3-minute limit.
 
-It is a rendered transcript, not a screen recording: every line is drawn from the
-run's own journal, brief and kill-switch log in `traces/`, by `tools/demo_video.py`. The film walks the trigger, the seven-patient panel,
+It is a silent, captioned transcript rather than a screen recording: every line is
+drawn from the run's own journal, brief and kill-switch log in `traces/`, by
+`tools/demo_video.py` — regenerate it with `python tools/demo_video.py` (needs ffmpeg). The film walks the trigger, the seven-patient panel,
 all 28 steps, the five escalations, one real brief, the single approval gate, a kill
 switch fired mid-run, and `bantay verify` recomputing the chain.
 
@@ -62,15 +63,17 @@ Regenerate it from the committed traces with `python tools/demo_video.py`.
 ```bash
 git clone https://github.com/scwfyahu/bantay && cd bantay
 python bantay.py run --mock                # works with ZERO keys
+python bantay.py run --mock --panel all    # every patient with an appointment on record
+python bantay.py run --mock --now 2026-11-30T09:00:00Z   # pin the clinic clock
 ```
 
 The committed run is not under `runs/` (that directory is gitignored). To check the
 shipped audit trail exactly as a judge would:
 
 ```bash
-python bantay.py verify run-20261130T090000-b1b272 --out traces
-python bantay.py replay run-20261130T090000-b1b272 --out traces
-python bantay.py trace  run-20261130T090000-b1b272 --out traces   # re-render trace.html
+python bantay.py verify run-20261130T090000-cd2a90 --out traces
+python bantay.py replay run-20261130T090000-cd2a90 --out traces
+python bantay.py trace  run-20261130T090000-cd2a90 --out traces   # re-render trace.html
 ```
 
 **No API key, no Docker, no Java, no database server, no network.** The repo ships 40
@@ -121,7 +124,7 @@ otherwise.
 
 ## What you should see
 
-Real output from the committed run (`traces/run-20261130T090000-b1b272/`):
+Real output from the committed run (`traces/run-20261130T090000-cd2a90/`):
 
 ```
   0.0s   1 ✓ list_appointments  {"window_hours": 24}    {"count": 7, "panel_scanned": 40}
@@ -196,7 +199,7 @@ guard modules).
 - `tools/demo_video.py` — renders the demo from `traces/`; no footage is stored or faked.
 - `tools/official_trap_pack.py` + `tools/minipytest.py` — the official-pack runner and a
   pytest-free test runner, so a judge needs neither the pack tooling nor pip.
-- `traces/run-20261130T090000-b1b272/` — a real committed run: `journal.jsonl`,
+- `traces/run-20261130T090000-cd2a90/` — a real committed run: `journal.jsonl`,
   `briefs/*.md`, `escalations.jsonl`, and `trace.html` (self-contained, chain verified).
 - `docs/PLAN.md` — the pre-kickoff plan, kept for the record.
 - `docs/SPEC.md` — the buildable spec the code was written against.

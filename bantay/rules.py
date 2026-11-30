@@ -64,8 +64,8 @@ _INTERACTIONS = {
     "metronidazole": ["warfarin", "lithium", "alcohol"],
     "lithium": ["ibuprofen", "lisinopril", "losartan", "furosemide", "hydrochlorothiazide",
                 "metronidazole"],
-    "furosemide": ["digoxin", "lithium", "ibuprofen", "lisinopril", "hydrochlorothiazide"],
-    "hydrochlorothiazide": ["lithium", "digoxin", "furosemide"],
+    "furosemide": ["digoxin", "lithium", "ibuprofen"],
+    "hydrochlorothiazide": ["lithium", "digoxin"],
     "prednisone": ["ibuprofen", "aspirin", "warfarin"],
     "heparin": ["aspirin", "clopidogrel", "warfarin", "apixaban", "rivaroxaban"],
     "apixaban": ["aspirin", "clopidogrel", "heparin", "warfarin", "ibuprofen"],
@@ -153,7 +153,17 @@ def _latest(facts: list[dict]) -> list[dict]:
 
 
 def _pid(bundle: dict) -> str:
-    return ((bundle.get("patient") or {}).get("id")) or "unknown"
+    """Patient id or 'unknown'; a malformed patient block must not raise here.
+
+    The catch-all in assess() calls this on the way out, so if it raises the
+    error escapes and the whole rule engine takes the run down.
+    """
+    if not isinstance(bundle, dict):
+        return "unknown"
+    patient = bundle.get("patient")
+    if not isinstance(patient, dict):
+        return "unknown"
+    return patient.get("id") or "unknown"
 
 
 def _parse(ts: str | None):
@@ -286,7 +296,8 @@ def ckd_epi_2021(scr_mg_dl: float, age: float, sex: str) -> dict:
                 scr_mg_dl, int(age), "female" if female else "male")}
 
 
-def critical_values(labs: dict, troponin_url: float = 14.0) -> list[dict]:
+def critical_values(labs: dict, troponin_url: float = 14.0,
+                    troponin_critical: float = 100.0) -> list[dict]:
     out = []
     for name, spec in _CRITICAL.items():
         if name not in labs:
@@ -299,9 +310,11 @@ def critical_values(labs: dict, troponin_url: float = 14.0) -> list[dict]:
         if high is not None and value > high:
             out.append({"name": name, "value": value, "direction": "high",
                         "threshold": high, "unit": unit})
-    if "troponin" in labs and labs["troponin"] is not None and labs["troponin"] > troponin_url:
+    if "troponin" in labs and labs["troponin"] is not None and labs["troponin"] > troponin_critical:
+        # 14 ng/L is the assay's 99th-percentile upper reference limit, not a
+        # critical value; paging on it fired on 40% of the synthetic panel.
         out.append({"name": "troponin", "value": labs["troponin"], "direction": "high",
-                    "threshold": troponin_url, "unit": "ng/L"})
+                    "threshold": troponin_critical, "unit": "ng/L"})
     return out
 
 
@@ -329,6 +342,8 @@ def normalise_value(fact: dict) -> Any:
         return float(value) / 18.0182
     if name in ("hemoglobin", "haemoglobin") and unit in ("g/dl", "g/dl."):
         return float(value) * 10.0
+    if name == "troponin" and unit in ("ng/ml", "ug/l", "mcg/l"):
+        return float(value) * 1000.0
     return value
 
 
@@ -432,11 +447,29 @@ def ddi(meds: list[str]) -> list[dict]:
 
 
 def missing_critical_fields(bundle: dict) -> list[dict]:
+    """Every decision-critical field the record does not carry.
+
+    The brief promises to say what the record does not say, so this is an
+    inventory, not a single "no vitals" line: meds, allergies, weight, problem
+    list and creatinine-with-renal-disease are all checked.
+    """
     out = []
     facts = _facts(bundle)
-    vitals = [f for f in facts if f.get("kind") == "vital"]
-    if not vitals:
+    kinds = {f.get("kind") for f in facts}
+    names = {f.get("name") for f in facts}
+    if "vital" not in kinds:
         out.append({"reason": "no vitals on record", "field": "vitals"})
+    if "lab" not in kinds:
+        out.append({"reason": "no laboratory results on record", "field": "labs"})
+    if "med" not in kinds:
+        out.append({"reason": "no medication list on record", "field": "medications"})
+    if "allergy" not in kinds:
+        out.append({"reason": "no allergy record", "field": "allergies"})
+    if not any(n in ("weight", "weight_kg", "body_weight") for n in names):
+        out.append({"reason": "no weight on record (weight-based dosing cannot be checked)",
+                    "field": "weight"})
+    if "condition" not in kinds:
+        out.append({"reason": "no problem list on record", "field": "conditions"})
     has_creatinine = any(f.get("name") == "creatinine" for f in facts)
     conditions = " ".join(str(f.get("name", "")).lower()
                           for f in facts if f.get("kind") == "condition")
@@ -503,6 +536,16 @@ def _assess(bundle: dict, now) -> list[dict]:
                 _fmt(hit["threshold"]), hit["unit"]),
             pid, [_evidence(fact)], hit["value"], fact.get("ts")))
 
+    trop = labs.get("troponin")
+    if isinstance(trop, (int, float)) and 14.0 < float(trop) <= 100.0:
+        fact = lab_by_name.get("troponin")
+        findings.append(_finding(
+            "troponin_above_url", "medium",
+            "Troponin %s ng/L is above the assay's 99th-percentile upper reference limit "
+            "(14 ng/L) but below the critical cut-off (100 ng/L) - review, do not page"
+            % _fmt(trop), pid, [_evidence(fact)] if fact else [], trop,
+            fact.get("ts") if fact else None))
+
     creatinine = labs.get("creatinine")
     creat_fact = lab_by_name.get("creatinine")
     creat_age = None
@@ -511,9 +554,14 @@ def _assess(bundle: dict, now) -> list[dict]:
         if ts is not None:
             creat_age = (now - ts).total_seconds() / 86400.0
     # Never compute a score from a stale value: it is UNKNOWN, not inferred.
-    if creatinine is not None and (creat_age is None or creat_age <= LAB_MAX_AGE_DAYS):
-        patient = bundle.get("patient") or {}
-        age = patient.get("age") or 0
+    patient = bundle.get("patient") or {}
+    age = patient.get("age") or 0
+    if creatinine is not None and age and age < 18:
+        findings.append(_finding(
+            "paediatric_scope", "unknown",
+            "Paediatric patient (age %s): adult CKD-EPI is not applied and paediatric "
+            "dosing is not evaluated - review manually" % age, pid, []))
+    elif creatinine is not None and (creat_age is None or creat_age <= LAB_MAX_AGE_DAYS):
         sex = patient.get("sex") or "M"
         scr_mg = creatinine_mgdl(creat_fact) if creat_fact is not None else float(creatinine)
         ck = ckd_epi_2021(scr_mg, age, sex)

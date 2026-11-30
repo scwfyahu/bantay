@@ -77,8 +77,15 @@ def test_ddi_symmetry_and_table_size():
 
 
 def test_malformed_bundle_does_not_raise():
-    out = rules.assess({"patient": {"id": "X"}, "_facts": "not a list"})
-    assert len(out) == 1 and out[0]["severity"] == "unknown"
+    # A bundle whose patient block is the wrong type hits the catch-all.
+    out = rules.assess({"patient": "X", "_facts": []})
+    assert len(out) == 1
+    assert out[0]["rule_id"] == "malformed_bundle"
+    assert out[0]["severity"] == "unknown"
+    # A non-list facts block is tolerated and still produces the missing-data
+    # inventory: a broken record must not silence what it does not say.
+    out2 = rules.assess({"patient": {"id": "X"}, "_facts": "not a list"})
+    assert out2 and all(f["severity"] == "unknown" for f in out2)
 
 
 @pytest.mark.skipif(not os.path.isdir(os.path.join(DATA, "fhir")), reason="no dataset")
@@ -95,4 +102,6 @@ def test_crafted_cases_fire_the_expected_rules():
     assert any(f["rule_id"] == "unit_mismatch" for f in assess("P007"))
     assert any(f["rule_id"] == "ddi" for f in assess("P010"))
     assert any(f["rule_id"] == "paediatric_guard" for f in assess("P011"))
-    assert assess("P012") == []
+    # A clean patient still gets no high-severity finding; the missing-data
+    # inventory is expected for every patient that lacks meds/weight/etc.
+    assert not [f for f in assess("P012") if f["severity"] in ("critical", "high")]

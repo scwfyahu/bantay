@@ -120,7 +120,9 @@ class Journal:
         }
         event["hash"] = _hash(event, self.key)
         line = canonical(event) + "\n"
-        with open(self.path, "a", encoding="utf-8") as fh:
+        # 0600: the journal carries clinical facts, so it is owner-only.
+        fd = os.open(self.path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
+        with os.fdopen(fd, "a", encoding="utf-8") as fh:
             fh.write(line)
             fh.flush()
             os.fsync(fh.fileno())

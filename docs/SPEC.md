@@ -41,9 +41,10 @@ runs/<run_id>/            journal.jsonl, briefs/, state.json, trace.html
 ## 3. CLI contract
 
 ```
-python bantay.py run [--panel tomorrow|all] [--dry-run] [--mock|--live] [--out runs/]
+python bantay.py run [--panel tomorrow|all] [--dry-run] [--mock|--live] [--now ISO] [--out runs/]
 python bantay.py stop <run_id>          # kill switch
-python bantay.py verify <run_id>        # recompute hash chain, print first divergence
+python bantay.py approve <run_id> [--reject]   # resolve the one gate
+python bantay.py verify <run_id> [--out traces]  # chain + head + terminal
 python bantay.py replay <run_id>        # reconstruct terminal state from journal
 python bantay.py trace <run_id>         # render trace.html
 python bantay.py seed [--count 40]      # regenerate data/fhir
@@ -118,10 +119,12 @@ the step.
 ## 7. Policy
 
 Risk classes enforced in `policy.py`: `READ < MEDIUM < HIGH < IRREVERSIBLE`.
-`IRREVERSIBLE` suspends the run; the exact call is journalled and `replay --approve`
-resumes with an approval event. `--dry-run` predicts `{would_effect, target, payload_hash}`
-and dispatches nothing. Kill switch: `runs/<id>/STOP` flag checked between steps; SIGTERM
-sets `cancelled`; pending calls are recorded `cancelled`, never completed.
+`IRREVERSIBLE` suspends the run; the exact call is journalled in a `suspended` event and
+`bantay approve` (or `--reject`) appends an `approval` event and a new terminal. `--dry-run`
+predicts `{predicted, tool, target, payload_hash}` for every writing tool and dispatches
+nothing. Kill switch: `runs/<id>/STOP` is polled between steps and while a call runs; when
+it fires the loop sets a cancellation event that every writer checks at commit time, so a
+pending call is recorded `cancelled` and its write is refused.
 
 No-dosing block: any tool argument or model-authored brief sentence matching dose patterns
 (`\b\d+(\.\d+)?\s?(mg|mcg|g|ml|units?)\b`, "titrate", "stop taking", "increase to") is
