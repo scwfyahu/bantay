@@ -323,6 +323,31 @@ def staleness(facts: list[dict], now=None) -> list[dict]:
     return out
 
 
+def conflicting_values(facts: list[dict], now=None, rel_tol: float = 0.05) -> list[dict]:
+    """Two recent records that disagree about the same analyte. Stop condition #8."""
+    now = now or datetime.now(timezone.utc)
+    recent: dict[str, list[dict]] = {}
+    for f in facts:
+        if f.get("kind") != "lab" or f.get("name") == "egfr":
+            continue
+        ts = _parse(f.get("ts"))
+        if ts is None or (now - ts).total_seconds() / 86400.0 > LAB_MAX_AGE_DAYS:
+            continue
+        if isinstance(f.get("value"), (int, float)):
+            recent.setdefault(f.get("name"), []).append(f)
+    out = []
+    for name, rows in recent.items():
+        rows = sorted(rows, key=lambda r: r.get("ts") or "")
+        for i in range(len(rows) - 1):
+            a, b = rows[i], rows[i + 1]
+            va, vb = float(a["value"]), float(b["value"])
+            scale = max(abs(va), abs(vb), 1e-9)
+            if abs(va - vb) > scale * rel_tol:
+                out.append({"name": name, "a": va, "b": vb,
+                            "evidence": [_evidence(a), _evidence(b)]})
+    return out
+
+
 def _alias_sets() -> dict[str, set[str]]:
     out: dict[str, set[str]] = {}
     for group in _ALLERGY_GROUPS:
@@ -452,6 +477,13 @@ def _assess(bundle: dict, now) -> list[dict]:
                 stale["name"], stale["age_days"],
                 LAB_MAX_AGE_DAYS if stale["kind"] == "lab" else 1.0),
             pid, [stale["evidence"]] if stale["evidence"] else [], ts=stale.get("ts")))
+
+    for conflict in conflicting_values(_facts(bundle), now):
+        findings.append(_finding(
+            "conflict", "high",
+            "Two records disagree on %s: %s vs %s - show both, do not pick one" % (
+                conflict["name"], _fmt(conflict["a"]), _fmt(conflict["b"])),
+            pid, conflict["evidence"]))
 
     meds = [str(f.get("name")) for f in _facts(bundle, "med")]
     allergies = [str(f.get("name")) for f in _facts(bundle, "allergy")]

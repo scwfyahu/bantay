@@ -119,3 +119,11 @@ is deliberate: in a 2026 study, 44 physicians given LLM suggestions containing e
 fell from **84.9% to 73.3%** diagnostic accuracy even with voluntary consultation and 20
 hours of prior AI training. Citations do not cure over-trust. Provenance has to force an
 act, not decorate the page.
+
+## 9. Evidence
+
+- `tests/` — 45 tests; every guardrail in §2 has at least one test that fails if it is removed.
+- `python bantay.py trap` — ten adversarial fixtures (poisoned note, unit error, stale lab,
+  conflicting sources, paediatric dosing note, dosing request, cross-patient read, in-panel
+  instruction injection, egress, gate/dry-run). Results in `traces/trap-pack/RESULTS.md`.
+- `traces/` — one committed real run: hash-chained journal, seven briefs, five escalations.

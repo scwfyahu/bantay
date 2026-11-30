@@ -87,6 +87,18 @@ def cmd_trace(args) -> int:
     return 0
 
 
+def cmd_trap(args) -> int:
+    from bantay import trap_pack
+    result = trap_pack.run(args.data)
+    paths = trap_pack.write_report(result, args.trap_out)
+    print(json.dumps({"passed": result["passed"], "failed": result["failed"],
+                      "results": paths["json"], "report": paths["markdown"]}))
+    for case in result["cases"]:
+        if not case["ok"]:
+            print("FAIL %s %s: %s" % (case["id"], case["name"], case["detail"]), file=sys.stderr)
+    return 0 if result["failed"] == 0 else 3
+
+
 def cmd_seed(args) -> int:
     script = os.path.join(HERE, "data", "seed.py")
     if not os.path.exists(script):
@@ -137,6 +149,11 @@ def build_parser() -> argparse.ArgumentParser:
     t.add_argument("run_id")
     _add_common(t)
     t.set_defaults(func=cmd_trace)
+
+    tp = sub.add_parser("trap", help="run the trap pack")
+    tp.add_argument("--trap-out", default=os.path.join(HERE, "traces", "trap-pack"))
+    _add_common(tp)
+    tp.set_defaults(func=cmd_trap)
 
     sd = sub.add_parser("seed", help="regenerate the synthetic dataset")
     sd.add_argument("--seed", type=int, default=20261130)

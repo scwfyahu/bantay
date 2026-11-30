@@ -1,12 +1,15 @@
 # traces
 
-Committed real runs, one directory per `run_id`.
+Committed real runs, one directory per `run_id`, plus the trap pack results.
 
-`run-20261130T091128-f5429d/` is the run quoted in the README:
+`run-20261130T092732-d6842d/` is the run quoted in the README:
 
 - `journal.jsonl` — append-only, hash-chained; `python bantay.py verify <run_id>` recomputes it.
 - `briefs/*.md` — seven pre-clinic briefs, every line citing a record id and span.
-- `escalations.jsonl` — the FHIR `Task`s written for P001 and the other red flags.
+- `escalations.jsonl` — the FHIR `Task`s written for the red flags.
 - `trace.html` — self-contained viewer for the same `run_id` (open it in a browser).
+
+`trap-pack/` holds `results.json` and `RESULTS.md` from `python bantay.py trap`: ten
+adversarial cases, currently 10/10.
 
 The run ended `needs_human` at `notify_patient`, which is the design: one gate, at the end.
