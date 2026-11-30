@@ -1,0 +1,62 @@
+[
+  {
+    "procedure_id": "hemodialysis",
+    "hospital_id": "MM-001",
+    "cases": 7,
+    "events": 2
+  },
+  {
+    "procedure_id": "hemodialysis",
+    "hospital_id": "MM-004",
+    "cases": 42,
+    "events": 11
+  },
+  {
+    "procedure_id": "hemodialysis",
+    "hospital_id": "MM-006",
+    "cases": 19,
+    "events": 4
+  },
+  {
+    "procedure_id": "percutaneous_coronary_intervention",
+    "hospital_id": "MM-002",
+    "cases": 31,
+    "events": 6
+  },
+  {
+    "procedure_id": "percutaneous_coronary_intervention",
+    "hospital_id": "MM-005",
+    "cases": 15,
+    "events": 3
+  },
+  {
+    "procedure_id": "cholecystectomy",
+    "hospital_id": "MM-003",
+    "cases": 23,
+    "events": 2
+  },
+  {
+    "procedure_id": "appendectomy",
+    "hospital_id": "MM-007",
+    "cases": 12,
+    "events": 1
+  },
+  {
+    "procedure_id": "cesarean_delivery",
+    "hospital_id": "MM-008",
+    "cases": 50,
+    "events": 5
+  },
+  {
+    "procedure_id": "stroke_thrombolysis",
+    "hospital_id": "MM-009",
+    "cases": 8,
+    "events": 3
+  },
+  {
+    "procedure_id": "hemodialysis",
+    "hospital_id": "MM-011",
+    "cases": 10,
+    "events": 1
+  }
+]

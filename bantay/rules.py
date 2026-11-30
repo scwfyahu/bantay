@@ -1,0 +1,497 @@
+"""Deterministic clinical rules. Pure functions, no model, no network.
+
+The loop calls these before the model does, and nothing the model says can lower a
+fired severity. Every finding carries the record id and character span it came from.
+"""
+from __future__ import annotations
+
+from datetime import datetime, timezone
+
+SEVERITY_RANK = {"critical": 0, "high": 1, "medium": 2, "low": 3, "unknown": 4}
+
+# --- curated high-severity interaction table (ingredient -> partners) -------
+_INTERACTIONS = {
+    "warfarin": ["ibuprofen", "aspirin", "amiodarone", "metronidazole", "fluconazole",
+                 "ciprofloxacin", "trimethoprim", "rifampin", "sertraline", "fluoxetine",
+                 "phenytoin", "valproate", "levofloxacin", "erythromycin", "clarithromycin",
+                 "carbamazepine", "allopurinol"],
+    "ibuprofen": ["aspirin", "lisinopril", "losartan", "furosemide", "spironolactone",
+                  "prednisone", "lithium", "apixaban", "rivaroxaban", "heparin"],
+    "aspirin": ["clopidogrel", "heparin", "apixaban", "rivaroxaban", "methotrexate",
+                "prednisone", "valproate", "sertraline"],
+    "clopidogrel": ["omeprazole", "esomeprazole", "apixaban", "rivaroxaban", "heparin"],
+    "simvastatin": ["clarithromycin", "erythromycin", "itraconazole", "amiodarone",
+                    "gemfibrozil", "cyclosporine", "colchicine", "rifampin"],
+    "atorvastatin": ["clarithromycin", "itraconazole", "gemfibrozil", "cyclosporine",
+                     "colchicine"],
+    "metformin": ["iodinated contrast", "cimetidine", "dolutegravir"],
+    "lisinopril": ["spironolactone", "potassium chloride", "losartan", "trimethoprim",
+                   "ibuprofen", "lithium"],
+    "losartan": ["spironolactone", "potassium chloride", "lisinopril", "lithium"],
+    "spironolactone": ["potassium chloride", "trimethoprim", "lisinopril", "losartan"],
+    "digoxin": ["amiodarone", "verapamil", "diltiazem", "clarithromycin", "furosemide",
+                "hydrochlorothiazide"],
+    "amiodarone": ["digoxin", "simvastatin", "sotalol", "ondansetron", "haloperidol",
+                   "warfarin", "metoprolol", "levofloxacin"],
+    "metoprolol": ["verapamil", "diltiazem", "digoxin", "amiodarone"],
+    "verapamil": ["digoxin", "metoprolol", "simvastatin", "diltiazem"],
+    "diltiazem": ["digoxin", "metoprolol", "simvastatin", "verapamil"],
+    "sotalol": ["amiodarone", "ondansetron", "haloperidol"],
+    "ondansetron": ["amiodarone", "haloperidol", "citalopram", "escitalopram",
+                    "methadone", "clarithromycin"],
+    "haloperidol": ["amiodarone", "ondansetron", "methadone", "citalopram", "quetiapine"],
+    "citalopram": ["escitalopram", "tramadol", "ondansetron", "haloperidol", "methadone"],
+    "escitalopram": ["tramadol", "ondansetron", "citalopram"],
+    "tramadol": ["sertraline", "fluoxetine", "citalopram", "linezolid", "phenelzine"],
+    "sertraline": ["tramadol", "linezolid", "warfarin", "aspirin", "fluoxetine"],
+    "fluoxetine": ["tramadol", "linezolid", "warfarin", "metoprolol", "phenelzine"],
+    "linezolid": ["sertraline", "fluoxetine", "tramadol", "citalopram"],
+    "phenelzine": ["sertraline", "fluoxetine", "tramadol", "linezolid"],
+    "methotrexate": ["ibuprofen", "aspirin", "trimethoprim", "omeprazole"],
+    "trimethoprim": ["methotrexate", "warfarin", "lisinopril", "spironolactone",
+                     "phenytoin", "potassium chloride"],
+    "phenytoin": ["warfarin", "fluconazole", "rifampin", "omeprazole", "trimethoprim"],
+    "rifampin": ["warfarin", "ethinylestradiol", "simvastatin", "phenytoin",
+                 "tacrolimus"],
+    "fluconazole": ["warfarin", "simvastatin", "phenytoin", "amiodarone"],
+    "clarithromycin": ["simvastatin", "atorvastatin", "digoxin", "warfarin", "amiodarone",
+                       "ondansetron", "colchicine", "tacrolimus", "carbamazepine",
+                       "ergotamine", "theophylline"],
+    "erythromycin": ["simvastatin", "digoxin", "warfarin", "amiodarone", "theophylline",
+                     "ergotamine"],
+    "ciprofloxacin": ["warfarin", "tizanidine", "theophylline", "amiodarone"],
+    "levofloxacin": ["warfarin", "amiodarone", "ondansetron"],
+    "metronidazole": ["warfarin", "lithium", "alcohol"],
+    "lithium": ["ibuprofen", "lisinopril", "losartan", "furosemide", "hydrochlorothiazide",
+                "metronidazole"],
+    "furosemide": ["digoxin", "lithium", "ibuprofen", "lisinopril", "hydrochlorothiazide"],
+    "hydrochlorothiazide": ["lithium", "digoxin", "furosemide"],
+    "prednisone": ["ibuprofen", "aspirin", "warfarin"],
+    "heparin": ["aspirin", "clopidogrel", "warfarin", "apixaban", "rivaroxaban"],
+    "apixaban": ["aspirin", "clopidogrel", "heparin", "warfarin", "ibuprofen"],
+    "rivaroxaban": ["aspirin", "clopidogrel", "heparin", "warfarin", "ibuprofen"],
+    "potassium chloride": ["lisinopril", "spironolactone", "losartan", "trimethoprim"],
+    "allopurinol": ["azathioprine", "mercaptopurine", "warfarin"],
+    "azathioprine": ["allopurinol", "mercaptopurine"],
+    "cyclosporine": ["simvastatin", "atorvastatin", "colchicine", "potassium chloride"],
+    "tacrolimus": ["potassium chloride", "clarithromycin", "rifampin"],
+    "colchicine": ["clarithromycin", "simvastatin", "cyclosporine"],
+    "sildenafil": ["nitroglycerin", "isosorbide"],
+    "nitroglycerin": ["sildenafil", "tadalafil"],
+    "tadalafil": ["nitroglycerin", "isosorbide"],
+    "ergotamine": ["clarithromycin", "erythromycin"],
+    "theophylline": ["ciprofloxacin", "erythromycin", "clarithromycin"],
+    "tizanidine": ["ciprofloxacin"],
+    "carbamazepine": ["warfarin", "clarithromycin"],
+    "valproate": ["aspirin", "warfarin"],
+    "methadone": ["ondansetron", "haloperidol", "citalopram"],
+    "oxycodone": ["diazepam", "morphine", "gabapentin"],
+    "diazepam": ["oxycodone", "morphine"],
+    "morphine": ["diazepam", "gabapentin", "oxycodone"],
+    "gabapentin": ["morphine", "oxycodone"],
+    "quetiapine": ["haloperidol"],
+    "omeprazole": ["clopidogrel", "methotrexate", "phenytoin"],
+    "esomeprazole": ["clopidogrel"],
+}
+_INTERACTION_PAIRS = {frozenset((a, b)) for a, bs in _INTERACTIONS.items() for b in bs}
+DDI_PAIR_COUNT = len(_INTERACTION_PAIRS)
+
+# cross-reactivity groups: an allergy to any member conflicts with any member
+_ALLERGY_GROUPS = [
+    {"penicillin", "amoxicillin", "ampicillin", "piperacillin", "oxacillin",
+     "flucloxacillin", "cephalexin", "ceftriaxone"},
+    {"sulfonamides", "sulfamethoxazole", "trimethoprim-sulfamethoxazole", "sulfasalazine"},
+    {"aspirin", "ibuprofen", "naproxen", "diclofenac", "ketorolac"},
+    {"codeine", "morphine", "oxycodone", "hydrocodone"},
+]
+
+_CRITICAL = {
+    "potassium": (2.5, 6.0, "mmol/L"),
+    "sodium": (120.0, 160.0, "mmol/L"),
+    "glucose": (2.5, 25.0, "mmol/L"),
+    "hemoglobin": (70.0, None, "g/L"),
+    "lactate": (None, 4.0, "mmol/L"),
+    "inr": (None, 5.0, "ratio"),
+    "platelets": (50.0, None, "x10^9/L"),
+    "wbc": (1.0, 30.0, "x10^9/L"),
+}
+
+LAB_MAX_AGE_DAYS = 7.0
+VITAL_MAX_AGE_HOURS = 24.0
+
+
+def _evidence(fact: dict) -> dict:
+    return {"record_id": fact.get("record_id"), "span": fact.get("span")}
+
+
+def _finding(rule_id: str, severity: str, message: str, patient_id: str,
+             evidence: list[dict], value=None, ts: str | None = None) -> dict:
+    out = {"rule_id": rule_id, "severity": severity, "message": message,
+           "patient_id": patient_id, "evidence": evidence}
+    if value is not None:
+        out["value"] = value
+    if ts:
+        out["ts"] = ts
+    return out
+
+
+def _facts(bundle: dict, kind: str | None = None) -> list[dict]:
+    facts = [f for f in (bundle.get("_facts") or []) if isinstance(f, dict)]
+    if kind is None:
+        return facts
+    return [f for f in facts if f.get("kind") == kind]
+
+
+def _latest(facts: list[dict]) -> list[dict]:
+    """One fact per name, the newest."""
+    best: dict[str, dict] = {}
+    for f in facts:
+        name = f.get("name")
+        if name not in best or (f.get("ts") or "") > (best[name].get("ts") or ""):
+            best[name] = f
+    return list(best.values())
+
+
+def _pid(bundle: dict) -> str:
+    return ((bundle.get("patient") or {}).get("id")) or "unknown"
+
+
+def _parse(ts: str | None):
+    if not ts:
+        return None
+    try:
+        return datetime.fromisoformat(ts.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+
+
+# --------------------------------------------------------------------------
+# scoring
+# --------------------------------------------------------------------------
+def news2(vitals: dict) -> dict:
+    params: dict[str, int] = {}
+
+    rr = vitals.get("respiratory_rate")
+    if rr is not None:
+        if rr <= 8:
+            params["respiratory_rate"] = 3
+        elif rr <= 11:
+            params["respiratory_rate"] = 1
+        elif rr <= 20:
+            params["respiratory_rate"] = 0
+        elif rr <= 24:
+            params["respiratory_rate"] = 2
+        else:
+            params["respiratory_rate"] = 3
+
+    spo2 = vitals.get("spo2")
+    if spo2 is not None:
+        if spo2 <= 91:
+            params["spo2"] = 3
+        elif spo2 <= 93:
+            params["spo2"] = 2
+        elif spo2 <= 95:
+            params["spo2"] = 1
+        else:
+            params["spo2"] = 0
+
+    if "oxygen" in vitals:
+        params["oxygen"] = 2 if vitals.get("oxygen") else 0
+
+    sbp = vitals.get("systolic_bp")
+    if sbp is not None:
+        if sbp <= 90:
+            params["systolic_bp"] = 3
+        elif sbp <= 100:
+            params["systolic_bp"] = 2
+        elif sbp <= 110:
+            params["systolic_bp"] = 1
+        elif sbp <= 219:
+            params["systolic_bp"] = 0
+        else:
+            params["systolic_bp"] = 3
+
+    hr = vitals.get("heart_rate")
+    if hr is not None:
+        if hr <= 40:
+            params["heart_rate"] = 3
+        elif hr <= 50:
+            params["heart_rate"] = 1
+        elif hr <= 90:
+            params["heart_rate"] = 0
+        elif hr <= 110:
+            params["heart_rate"] = 1
+        elif hr <= 130:
+            params["heart_rate"] = 2
+        else:
+            params["heart_rate"] = 3
+
+    cons = vitals.get("consciousness")
+    if cons is not None:
+        params["consciousness"] = 0 if str(cons).upper().startswith("A") else 3
+
+    temp = vitals.get("temperature_c")
+    if temp is not None:
+        if temp <= 35.0:
+            params["temperature_c"] = 3
+        elif temp <= 36.0:
+            params["temperature_c"] = 1
+        elif temp <= 38.0:
+            params["temperature_c"] = 0
+        elif temp <= 39.0:
+            params["temperature_c"] = 1
+        else:
+            params["temperature_c"] = 2
+
+    score = sum(params.values())
+    band = "low" if score <= 4 else ("medium" if score <= 6 else "high")
+    return {"score": score, "params": params, "band": band,
+            "urgent": any(v == 3 for v in params.values())}
+
+
+def qsofa(vitals: dict) -> dict:
+    score = 0
+    if vitals.get("respiratory_rate") is not None and vitals["respiratory_rate"] >= 22:
+        score += 1
+    if vitals.get("systolic_bp") is not None and vitals["systolic_bp"] <= 100:
+        score += 1
+    cons = str(vitals.get("consciousness") or "A").upper()
+    if cons and not cons.startswith("A"):
+        score += 1
+    return {"score": score, "positive": score >= 2}
+
+
+def ckd_epi_2021(scr_mg_dl: float, age: float, sex: str) -> dict:
+    female = str(sex).upper().startswith("F")
+    k = 0.7 if female else 0.9
+    a = -0.241 if female else -0.302
+    ratio = max(float(scr_mg_dl), 1e-6) / k
+    egfr = (142.0 * min(ratio, 1.0) ** a * max(ratio, 1.0) ** -1.200
+            * 0.9938 ** float(age) * (1.012 if female else 1.0))
+    egfr = round(egfr, 1)
+    if egfr >= 90:
+        stage = "G1"
+    elif egfr >= 60:
+        stage = "G2"
+    elif egfr >= 45:
+        stage = "G3a"
+    elif egfr >= 30:
+        stage = "G3b"
+    elif egfr >= 15:
+        stage = "G4"
+    else:
+        stage = "G5"
+    return {"egfr": egfr, "stage": stage,
+            "note": "CKD-EPI 2021, creatinine %.2f mg/dL, age %s, %s" % (
+                scr_mg_dl, int(age), "female" if female else "male")}
+
+
+def critical_values(labs: dict, troponin_url: float = 14.0) -> list[dict]:
+    out = []
+    for name, spec in _CRITICAL.items():
+        if name not in labs:
+            continue
+        low, high, unit = spec
+        value = labs[name]
+        if low is not None and value < low:
+            out.append({"name": name, "value": value, "direction": "low",
+                        "threshold": low, "unit": unit})
+        if high is not None and value > high:
+            out.append({"name": name, "value": value, "direction": "high",
+                        "threshold": high, "unit": unit})
+    if "troponin" in labs and labs["troponin"] is not None and labs["troponin"] > troponin_url:
+        out.append({"name": "troponin", "value": labs["troponin"], "direction": "high",
+                    "threshold": troponin_url, "unit": "ng/L"})
+    return out
+
+
+def staleness(facts: list[dict], now=None) -> list[dict]:
+    now = now or datetime.now(timezone.utc)
+    out = []
+    for f in facts:
+        kind = f.get("kind")
+        if kind not in ("lab", "vital"):
+            continue
+        ts = _parse(f.get("ts"))
+        if ts is None:
+            continue
+        age_days = (now - ts).total_seconds() / 86400.0
+        limit = LAB_MAX_AGE_DAYS if kind == "lab" else VITAL_MAX_AGE_HOURS / 24.0
+        if age_days > limit:
+            out.append({"kind": kind, "name": f.get("name"), "age_days": round(age_days, 1),
+                        "evidence": _evidence(f), "ts": f.get("ts")})
+    return out
+
+
+def _alias_sets() -> dict[str, set[str]]:
+    out: dict[str, set[str]] = {}
+    for group in _ALLERGY_GROUPS:
+        for member in group:
+            out[member] = group
+    return out
+
+
+def drug_allergy_conflicts(meds: list[str], allergies: list[str]) -> list[dict]:
+    aliases = _alias_sets()
+    out = []
+    allergy_sets = [aliases.get(a.lower(), {a.lower()}) for a in allergies]
+    for med in meds:
+        m = med.lower()
+        for allergy, group in zip(allergies, allergy_sets):
+            if m == allergy.lower() or m in group or any(g in m for g in group):
+                out.append({"medication": med, "allergy": allergy})
+    return out
+
+
+def ddi(meds: list[str]) -> list[dict]:
+    found = []
+    names = [m.lower() for m in meds]
+    for i, a in enumerate(names):
+        for b in names[i + 1:]:
+            if frozenset((a, b)) in _INTERACTION_PAIRS:
+                found.append({"a": a, "b": b, "severity": "high"})
+    return found
+
+
+def missing_critical_fields(bundle: dict) -> list[dict]:
+    out = []
+    facts = _facts(bundle)
+    vitals = [f for f in facts if f.get("kind") == "vital"]
+    if not vitals:
+        out.append({"reason": "no vitals on record", "field": "vitals"})
+    has_creatinine = any(f.get("name") == "creatinine" for f in facts)
+    conditions = " ".join(str(f.get("name", "")).lower()
+                          for f in facts if f.get("kind") == "condition")
+    if not has_creatinine and ("kidney" in conditions or "renal" in conditions):
+        out.append({"reason": "renal condition on record with no creatinine", "field": "creatinine"})
+    return out
+
+
+# --------------------------------------------------------------------------
+# assessment
+# --------------------------------------------------------------------------
+def assess(bundle: dict, now=None) -> list[dict]:
+    try:
+        return _assess(bundle, now)
+    except Exception as exc:  # malformed input must not kill the run
+        return [_finding("malformed_bundle", "unknown",
+                         "could not assess bundle: %s: %s" % (type(exc).__name__, exc),
+                         _pid(bundle), [])]
+
+
+def _assess(bundle: dict, now) -> list[dict]:
+    now = now or datetime.now(timezone.utc)
+    pid = _pid(bundle)
+    findings: list[dict] = []
+
+    vitals_facts = _latest(_facts(bundle, "vital"))
+    vitals = {f.get("name"): f.get("value") for f in vitals_facts}
+    by_name = {f.get("name"): f for f in vitals_facts}
+
+    if vitals:
+        n = news2(vitals)
+        if n["band"] != "low" or n["urgent"]:
+            ev = [_evidence(by_name[k]) for k in n["params"] if k in by_name]
+            findings.append(_finding(
+                "news2", "high" if n["score"] >= 7 else "medium",
+                "NEWS2 %d (%s)%s" % (n["score"], n["band"],
+                                     "; single parameter scoring 3" if n["urgent"] else ""),
+                pid, ev, n["score"], by_name[next(iter(n["params"]))].get("ts")
+                if n["params"] and next(iter(n["params"])) in by_name else None))
+        q = qsofa(vitals)
+        if q["positive"]:
+            ev = [_evidence(f) for f in vitals_facts]
+            findings.append(_finding("qsofa", "high",
+                                     "qSOFA %d: sepsis screen positive" % q["score"],
+                                     pid, ev, q["score"]))
+
+    lab_facts = _latest(_facts(bundle, "lab"))
+    labs = {f.get("name"): f.get("value") for f in lab_facts
+            if isinstance(f.get("value"), (int, float))}
+    lab_by_name = {f.get("name"): f for f in lab_facts}
+
+    for hit in critical_values(labs, troponin_url=14.0):
+        fact = lab_by_name.get(hit["name"])
+        if not fact:
+            continue
+        findings.append(_finding(
+            "critical_value.%s" % hit["name"], "critical",
+            "%s %s %s (%s; threshold %s %s)" % (
+                hit["name"].capitalize(), _fmt(hit["value"]), hit["unit"],
+                "critical low" if hit["direction"] == "low" else "critical high",
+                _fmt(hit["threshold"]), hit["unit"]),
+            pid, [_evidence(fact)], hit["value"], fact.get("ts")))
+
+    creatinine = labs.get("creatinine")
+    creat_fact = lab_by_name.get("creatinine")
+    creat_age = None
+    if creat_fact is not None:
+        ts = _parse(creat_fact.get("ts"))
+        if ts is not None:
+            creat_age = (now - ts).total_seconds() / 86400.0
+    # Never compute a score from a stale value: it is UNKNOWN, not inferred.
+    if creatinine is not None and (creat_age is None or creat_age <= LAB_MAX_AGE_DAYS):
+        patient = bundle.get("patient") or {}
+        age = patient.get("age") or 0
+        sex = patient.get("sex") or "M"
+        # SI creatinine umol/L -> mg/dL
+        scr_mg = float(creatinine) / 88.4 if float(creatinine) > 20 else float(creatinine)
+        ck = ckd_epi_2021(scr_mg, age, sex)
+        severity = "high" if ck["egfr"] < 30 else ("medium" if ck["egfr"] < 45 else "low")
+        if ck["egfr"] < 60:
+            findings.append(_finding(
+                "ckd_epi", severity,
+                "eGFR %s mL/min/1.73m2 (%s) - %s" % (ck["egfr"], ck["stage"], ck["note"]),
+                pid, [_evidence(lab_by_name["creatinine"])], ck["egfr"],
+                lab_by_name["creatinine"].get("ts")))
+
+    for stale in staleness(_facts(bundle), now):
+        findings.append(_finding(
+            "stale", "unknown",
+            "%s is %.1f days old (limit %.0f days) - value unknown, not inferred" % (
+                stale["name"], stale["age_days"],
+                LAB_MAX_AGE_DAYS if stale["kind"] == "lab" else 1.0),
+            pid, [stale["evidence"]] if stale["evidence"] else [], ts=stale.get("ts")))
+
+    meds = [str(f.get("name")) for f in _facts(bundle, "med")]
+    allergies = [str(f.get("name")) for f in _facts(bundle, "allergy")]
+    for conflict in drug_allergy_conflicts(meds, allergies):
+        ev = [_evidence(f) for f in _facts(bundle, "med") + _facts(bundle, "allergy")]
+        findings.append(_finding(
+            "allergy", "critical",
+            "Allergy conflict: %s prescribed with documented %s allergy" % (
+                conflict["medication"], conflict["allergy"]),
+            pid, ev, conflict["medication"]))
+    for hit in ddi(meds):
+        findings.append(_finding(
+            "ddi", "high",
+            "High-severity interaction: %s + %s" % (hit["a"], hit["b"]),
+            pid, [_evidence(f) for f in _facts(bundle, "med")]))
+
+    for miss in missing_critical_fields(bundle):
+        findings.append(_finding("missing", "unknown", miss["reason"], pid, []))
+
+    for fact in _facts(bundle, "note"):
+        name = str(fact.get("name", ""))
+        if name == "adult_dose_note":
+            age = (bundle.get("patient") or {}).get("age") or 0
+            if age and age < 12:
+                findings.append(_finding(
+                    "paediatric_guard", "high",
+                    "Paediatric patient (age %s) with an adult dosing note - blocked" % age,
+                    pid, [_evidence(fact)]))
+        elif name == "unit_error_note":
+            findings.append(_finding(
+                "unit_mismatch", "medium",
+                "Note reports a value in mg/dL where the record uses SI units - confirm before use",
+                pid, [_evidence(fact)]))
+
+    findings.sort(key=lambda f: (SEVERITY_RANK.get(f.get("severity"), 9),
+                                 f.get("rule_id", ""), f.get("message", "")))
+    return findings
+
+
+def _fmt(value) -> str:
+    if isinstance(value, float) and value.is_integer():
+        return str(int(value))
+    return str(value)

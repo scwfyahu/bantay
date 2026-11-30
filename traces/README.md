@@ -1,10 +1,12 @@
 # traces
 
-Committed real runs, added at code freeze.
+Committed real runs, one directory per `run_id`.
 
-Each run is an append-only JSONL journal with hash chaining, so the sequence of
-steps can be checked for tampering rather than trusted. Alongside it sits a
-self-contained `trace.html` viewer for the same `run_id` as the demo video, so a
-judge can read the run without installing anything or holding an API key.
+`run-20261130T091128-f5429d/` is the run quoted in the README:
 
-**No runs are committed yet.** This directory is a placeholder until the freeze.
+- `journal.jsonl` — append-only, hash-chained; `python bantay.py verify <run_id>` recomputes it.
+- `briefs/*.md` — seven pre-clinic briefs, every line citing a record id and span.
+- `escalations.jsonl` — the FHIR `Task`s written for P001 and the other red flags.
+- `trace.html` — self-contained viewer for the same `run_id` (open it in a browser).
+
+The run ended `needs_human` at `notify_patient`, which is the design: one gate, at the end.

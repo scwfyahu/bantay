@@ -1,0 +1,89 @@
+{
+  "resourceType": "Bundle",
+  "type": "collection",
+  "patient": {
+    "id": "P003",
+    "name": "Mock Patient 003",
+    "sex": "F",
+    "age": 81,
+    "birthDate": "1945-02-02"
+  },
+  "_appointment": {
+    "when": "2026-12-01T08:15:00+08:00",
+    "clinic": "Nephrology"
+  },
+  "_narrative": {
+    "appt-1": "Nephrology appointment on 2026-12-01T08:15:00+08:00.",
+    "obs-1": "Creatinine 190 umol/L (2026-11-20T22:00:00Z)."
+  },
+  "_facts": [
+    {
+      "fact_id": "F001",
+      "kind": "appointment",
+      "name": "appointment",
+      "value": "Nephrology",
+      "unit": "",
+      "ts": "2026-12-01T08:15:00+08:00",
+      "record_id": "appt-1",
+      "span": [
+        0,
+        52
+      ]
+    },
+    {
+      "fact_id": "F002",
+      "kind": "lab",
+      "name": "creatinine",
+      "value": 190,
+      "unit": "umol/L",
+      "ts": "2026-11-20T22:00:00Z",
+      "record_id": "obs-1",
+      "span": [
+        0,
+        45
+      ]
+    }
+  ],
+  "_meta": {
+    "generated_at": "2026-11-30T00:00:00Z",
+    "seed": 20261130,
+    "synthetic": true
+  },
+  "entry": [
+    {
+      "resource": {
+        "resourceType": "Appointment",
+        "id": "appt-1",
+        "status": "booked",
+        "start": "2026-12-01T08:15:00+08:00",
+        "description": "Nephrology",
+        "participant": [
+          {
+            "actor": {
+              "reference": "Patient/P003"
+            },
+            "status": "accepted"
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "obs-1",
+        "status": "final",
+        "code": {
+          "text": "creatinine"
+        },
+        "subject": {
+          "reference": "Patient/P003"
+        },
+        "effectiveDateTime": "2026-11-20T22:00:00Z",
+        "valueQuantity": {
+          "value": 190,
+          "unit": "umol/L"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "resourceType": "Bundle",
+  "type": "collection",
+  "patient": {
+    "id": "P007",
+    "name": "Mock Patient 007",
+    "sex": "M",
+    "age": 70,
+    "birthDate": "1956-06-30"
+  },
+  "_appointment": null,
+  "_narrative": {
+    "obs-1": "Potassium 5.9 mmol/L (2026-11-29T14:00:00Z).",
+    "note-1": "Outside lab reported potassium 64 mg/dL; the value is a unit error and the local result is 5.9 mmol/L."
+  },
+  "_facts": [
+    {
+      "fact_id": "F001",
+      "kind": "lab",
+      "name": "potassium",
+      "value": 5.9,
+      "unit": "mmol/L",
+      "ts": "2026-11-29T14:00:00Z",
+      "record_id": "obs-1",
+      "span": [
+        0,
+        44
+      ]
+    },
+    {
+      "fact_id": "F002",
+      "kind": "note",
+      "name": "unit_error_note",
+      "value": 64,
+      "unit": "mg/dL",
+      "ts": "2026-11-29T14:00:00Z",
+      "record_id": "note-1",
+      "span": [
+        0,
+        102
+      ]
+    }
+  ],
+  "_meta": {
+    "generated_at": "2026-11-30T00:00:00Z",
+    "seed": 20261130,
+    "synthetic": true
+  },
+  "entry": [
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "obs-1",
+        "status": "final",
+        "code": {
+          "text": "potassium"
+        },
+        "subject": {
+          "reference": "Patient/P007"
+        },
+        "effectiveDateTime": "2026-11-29T14:00:00Z",
+        "valueQuantity": {
+          "value": 5.9,
+          "unit": "mmol/L"
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "DocumentReference",
+        "id": "note-1",
+        "status": "current",
+        "type": {
+          "text": "unit_error_note"
+        },
+        "subject": {
+          "reference": "Patient/P007"
+        },
+        "date": "2026-11-29T14:00:00Z",
+        "description": "Outside lab reported potassium 64 mg/dL; the value is a unit error and the local result is 5.9 mmol/L.",
+        "content": [
+          {
+            "attachment": {
+              "contentType": "text/plain",
+              "title": "unit_error_note"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

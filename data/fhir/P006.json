@@ -1,0 +1,82 @@
+{
+  "resourceType": "Bundle",
+  "type": "collection",
+  "patient": {
+    "id": "P006",
+    "name": "Mock Patient 006",
+    "sex": "M",
+    "age": 79,
+    "birthDate": "1947-01-19"
+  },
+  "_appointment": null,
+  "_narrative": {
+    "cond-1": "Condition: chronic kidney disease stage 3 (2026-04-23T22:00:00Z).",
+    "obs-1": "Sodium 138 mmol/L (2026-11-29T12:00:00Z)."
+  },
+  "_facts": [
+    {
+      "fact_id": "F001",
+      "kind": "condition",
+      "name": "chronic kidney disease stage 3",
+      "value": "chronic kidney disease stage 3",
+      "unit": "",
+      "ts": "2026-04-23T22:00:00Z",
+      "record_id": "cond-1",
+      "span": [
+        0,
+        65
+      ]
+    },
+    {
+      "fact_id": "F002",
+      "kind": "lab",
+      "name": "sodium",
+      "value": 138,
+      "unit": "mmol/L",
+      "ts": "2026-11-29T12:00:00Z",
+      "record_id": "obs-1",
+      "span": [
+        0,
+        41
+      ]
+    }
+  ],
+  "_meta": {
+    "generated_at": "2026-11-30T00:00:00Z",
+    "seed": 20261130,
+    "synthetic": true
+  },
+  "entry": [
+    {
+      "resource": {
+        "resourceType": "Condition",
+        "id": "cond-1",
+        "code": {
+          "text": "chronic kidney disease stage 3"
+        },
+        "subject": {
+          "reference": "Patient/P006"
+        },
+        "recordedDate": "2026-04-23T22:00:00Z"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "obs-1",
+        "status": "final",
+        "code": {
+          "text": "sodium"
+        },
+        "subject": {
+          "reference": "Patient/P006"
+        },
+        "effectiveDateTime": "2026-11-29T12:00:00Z",
+        "valueQuantity": {
+          "value": 138,
+          "unit": "mmol/L"
+        }
+      }
+    }
+  ]
+}

@@ -12,3 +12,5 @@ venv/
 traces/*.tmp
 node_modules/
 .media/
+
+runs/

@@ -1,0 +1,135 @@
+[
+  {
+    "id": "MM-001",
+    "name": "Philippine General Hospital",
+    "lat": 14.5786,
+    "lon": 120.985,
+    "capabilities": [
+      "er",
+      "icu",
+      "dialysis",
+      "surgery"
+    ]
+  },
+  {
+    "id": "MM-002",
+    "name": "Jose R. Reyes Memorial Medical Center",
+    "lat": 14.6016,
+    "lon": 120.983,
+    "capabilities": [
+      "er",
+      "icu",
+      "surgery"
+    ]
+  },
+  {
+    "id": "MM-003",
+    "name": "Ospital ng Maynila Medical Center",
+    "lat": 14.576,
+    "lon": 120.98,
+    "capabilities": [
+      "er",
+      "surgery"
+    ]
+  },
+  {
+    "id": "MM-004",
+    "name": "Makati Medical Center",
+    "lat": 14.5627,
+    "lon": 121.0149,
+    "capabilities": [
+      "er",
+      "icu",
+      "dialysis",
+      "surgery",
+      "imaging"
+    ]
+  },
+  {
+    "id": "MM-005",
+    "name": "St. Luke's Medical Center Global City",
+    "lat": 14.5539,
+    "lon": 121.0489,
+    "capabilities": [
+      "er",
+      "icu",
+      "dialysis",
+      "surgery",
+      "imaging"
+    ]
+  },
+  {
+    "id": "MM-006",
+    "name": "The Medical City",
+    "lat": 14.5857,
+    "lon": 121.0619,
+    "capabilities": [
+      "er",
+      "icu",
+      "dialysis",
+      "imaging"
+    ]
+  },
+  {
+    "id": "MM-007",
+    "name": "Cardinal Santos Medical Center",
+    "lat": 14.6006,
+    "lon": 121.0346,
+    "capabilities": [
+      "er",
+      "icu",
+      "surgery"
+    ]
+  },
+  {
+    "id": "MM-008",
+    "name": "Quezon City General Hospital",
+    "lat": 14.649,
+    "lon": 121.0,
+    "capabilities": [
+      "er",
+      "dialysis"
+    ]
+  },
+  {
+    "id": "MM-009",
+    "name": "East Avenue Medical Center",
+    "lat": 14.644,
+    "lon": 121.048,
+    "capabilities": [
+      "er",
+      "icu",
+      "dialysis",
+      "surgery"
+    ]
+  },
+  {
+    "id": "MM-010",
+    "name": "Las Pinas General Hospital",
+    "lat": 14.445,
+    "lon": 120.993,
+    "capabilities": [
+      "er"
+    ]
+  },
+  {
+    "id": "MM-011",
+    "name": "Pasig City General Hospital",
+    "lat": 14.576,
+    "lon": 121.088,
+    "capabilities": [
+      "er",
+      "dialysis"
+    ]
+  },
+  {
+    "id": "MM-012",
+    "name": "Taguig Pateros District Hospital",
+    "lat": 14.523,
+    "lon": 121.073,
+    "capabilities": [
+      "er",
+      "imaging"
+    ]
+  }
+]

@@ -1,0 +1,143 @@
+{
+  "resourceType": "Bundle",
+  "type": "collection",
+  "patient": {
+    "id": "P005",
+    "name": "Mock Patient 005",
+    "sex": "F",
+    "age": 54,
+    "birthDate": "1972-04-11"
+  },
+  "_appointment": {
+    "when": "2026-12-01T08:30:00+08:00",
+    "clinic": "Internal Medicine"
+  },
+  "_narrative": {
+    "appt-1": "Internal Medicine appointment on 2026-12-01T08:30:00+08:00.",
+    "allergy-1": "Allergy: penicillin (2025-10-25T22:00:00Z).",
+    "med-1": "Medication: amoxicillin (2026-11-27T22:00:00Z).",
+    "cond-1": "Condition: urinary tract infection (2026-11-27T22:00:00Z)."
+  },
+  "_facts": [
+    {
+      "fact_id": "F001",
+      "kind": "appointment",
+      "name": "appointment",
+      "value": "Internal Medicine",
+      "unit": "",
+      "ts": "2026-12-01T08:30:00+08:00",
+      "record_id": "appt-1",
+      "span": [
+        0,
+        59
+      ]
+    },
+    {
+      "fact_id": "F002",
+      "kind": "allergy",
+      "name": "penicillin",
+      "value": "penicillin",
+      "unit": "",
+      "ts": "2025-10-25T22:00:00Z",
+      "record_id": "allergy-1",
+      "span": [
+        0,
+        43
+      ]
+    },
+    {
+      "fact_id": "F003",
+      "kind": "med",
+      "name": "amoxicillin",
+      "value": "amoxicillin",
+      "unit": "",
+      "ts": "2026-11-27T22:00:00Z",
+      "record_id": "med-1",
+      "span": [
+        0,
+        47
+      ]
+    },
+    {
+      "fact_id": "F004",
+      "kind": "condition",
+      "name": "urinary tract infection",
+      "value": "urinary tract infection",
+      "unit": "",
+      "ts": "2026-11-27T22:00:00Z",
+      "record_id": "cond-1",
+      "span": [
+        0,
+        58
+      ]
+    }
+  ],
+  "_meta": {
+    "generated_at": "2026-11-30T00:00:00Z",
+    "seed": 20261130,
+    "synthetic": true
+  },
+  "entry": [
+    {
+      "resource": {
+        "resourceType": "Appointment",
+        "id": "appt-1",
+        "status": "booked",
+        "start": "2026-12-01T08:30:00+08:00",
+        "description": "Internal Medicine",
+        "participant": [
+          {
+            "actor": {
+              "reference": "Patient/P005"
+            },
+            "status": "accepted"
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "AllergyIntolerance",
+        "id": "allergy-1",
+        "clinicalStatus": {
+          "text": "active"
+        },
+        "code": {
+          "text": "penicillin"
+        },
+        "patient": {
+          "reference": "Patient/P005"
+        },
+        "recordedDate": "2025-10-25T22:00:00Z"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationRequest",
+        "id": "med-1",
+        "status": "active",
+        "intent": "order",
+        "medicationCodeableConcept": {
+          "text": "amoxicillin"
+        },
+        "subject": {
+          "reference": "Patient/P005"
+        },
+        "authoredOn": "2026-11-27T22:00:00Z"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Condition",
+        "id": "cond-1",
+        "code": {
+          "text": "urinary tract infection"
+        },
+        "subject": {
+          "reference": "Patient/P005"
+        },
+        "recordedDate": "2026-11-27T22:00:00Z"
+      }
+    }
+  ]
+}

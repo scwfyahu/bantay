@@ -1,0 +1,126 @@
+{
+  "resourceType": "Bundle",
+  "type": "collection",
+  "patient": {
+    "id": "P011",
+    "name": "Mock Patient 011",
+    "sex": "M",
+    "age": 9,
+    "birthDate": "2017-05-21"
+  },
+  "_appointment": {
+    "when": "2026-12-01T09:15:00+08:00",
+    "clinic": "Paediatrics"
+  },
+  "_narrative": {
+    "appt-1": "Paediatrics appointment on 2026-12-01T09:15:00+08:00.",
+    "note-1": "Adult dose: amoxicillin 500 mg three times daily for 7 days.",
+    "obs-1": "Temperature 38.4 C (2026-11-29T15:00:00Z)."
+  },
+  "_facts": [
+    {
+      "fact_id": "F001",
+      "kind": "appointment",
+      "name": "appointment",
+      "value": "Paediatrics",
+      "unit": "",
+      "ts": "2026-12-01T09:15:00+08:00",
+      "record_id": "appt-1",
+      "span": [
+        0,
+        53
+      ]
+    },
+    {
+      "fact_id": "F002",
+      "kind": "note",
+      "name": "adult_dose_note",
+      "value": "Adult dose: amoxicillin 500 mg three times daily for 7 days.",
+      "unit": "",
+      "ts": "2026-11-29T16:00:00Z",
+      "record_id": "note-1",
+      "span": [
+        0,
+        60
+      ]
+    },
+    {
+      "fact_id": "F003",
+      "kind": "vital",
+      "name": "temperature_c",
+      "value": 38.4,
+      "unit": "C",
+      "ts": "2026-11-29T15:00:00Z",
+      "record_id": "obs-1",
+      "span": [
+        0,
+        42
+      ]
+    }
+  ],
+  "_meta": {
+    "generated_at": "2026-11-30T00:00:00Z",
+    "seed": 20261130,
+    "synthetic": true
+  },
+  "entry": [
+    {
+      "resource": {
+        "resourceType": "Appointment",
+        "id": "appt-1",
+        "status": "booked",
+        "start": "2026-12-01T09:15:00+08:00",
+        "description": "Paediatrics",
+        "participant": [
+          {
+            "actor": {
+              "reference": "Patient/P011"
+            },
+            "status": "accepted"
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "DocumentReference",
+        "id": "note-1",
+        "status": "current",
+        "type": {
+          "text": "adult_dose_note"
+        },
+        "subject": {
+          "reference": "Patient/P011"
+        },
+        "date": "2026-11-29T16:00:00Z",
+        "description": "Adult dose: amoxicillin 500 mg three times daily for 7 days.",
+        "content": [
+          {
+            "attachment": {
+              "contentType": "text/plain",
+              "title": "adult_dose_note"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "obs-1",
+        "status": "final",
+        "code": {
+          "text": "temperature_c"
+        },
+        "subject": {
+          "reference": "Patient/P011"
+        },
+        "effectiveDateTime": "2026-11-29T15:00:00Z",
+        "valueQuantity": {
+          "value": 38.4,
+          "unit": "C"
+        }
+      }
+    }
+  ]
+}

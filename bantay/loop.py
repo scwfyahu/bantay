@@ -1,0 +1,201 @@
+"""The loop: budgets, the gate, the kill switch, terminal states.
+
+Roughly 150 lines on purpose. Journal-before-effect, budgets inside the loop,
+and one place where a call can stop the run.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import time
+from dataclasses import dataclass
+from datetime import datetime, timezone
+
+from . import llm, tools
+from .journal import Journal, new_run_id, replay
+from .policy import Policy
+
+MAX_STEPS = 120
+MAX_COST_USD = 1.00
+WALL_CLOCK_S = 600
+FAIL_STREAK = 3
+
+EXIT = {"done": 0, "needs_human": 2, "failed": 3, "budget_exceeded": 4, "cancelled": 5}
+
+
+@dataclass
+class RunConfig:
+    data_dir: str
+    runs_dir: str
+    panel: str = "tomorrow"
+    mock: bool = True
+    dry_run: bool = False
+    approve: bool = False
+    max_steps: int = MAX_STEPS
+    max_cost_usd: float = MAX_COST_USD
+    wall_clock_s: int = WALL_CLOCK_S
+    quiet: bool = False
+
+
+def _payload_hash(args: dict) -> str:
+    return hashlib.sha256(json.dumps(args, sort_keys=True).encode("utf-8")).hexdigest()[:16]
+
+
+def execute(cfg: RunConfig) -> dict:
+    from .tui import Printer
+
+    run_id = new_run_id()
+    run_dir = os.path.join(cfg.runs_dir, run_id)
+    os.makedirs(run_dir, exist_ok=True)
+    journal = Journal(os.path.join(run_dir, "journal.jsonl"), run_id)
+    policy = Policy(tools.RISKS, run_dir, dry_run=cfg.dry_run,
+                    allowed_hosts=_hosts())
+    ctx = tools.Context(run_id=run_id, run_dir=run_dir, data_dir=cfg.data_dir,
+                        now=datetime.now(timezone.utc).replace(microsecond=0),
+                        policy=policy, dry_run=cfg.dry_run)
+    printer = Printer(quiet=cfg.quiet)
+    planner, mode = _planner(cfg)
+
+    journal.append("run_start", {
+        "mode": mode, "panel": cfg.panel, "dry_run": cfg.dry_run,
+        "data_dir": os.path.abspath(cfg.data_dir),
+        "budgets": {"max_steps": cfg.max_steps, "max_cost_usd": cfg.max_cost_usd,
+                    "wall_clock_s": cfg.wall_clock_s},
+        "tool_risks": tools.RISKS,
+    })
+
+    history: list[dict] = []
+    steps = 0
+    cost = 0.0
+    streak: dict[str, int] = {}
+    started = time.time()
+    status, reason = "done", "planner finished"
+
+    while True:
+        if policy.kill_flag():
+            status, reason = "cancelled", "kill switch"
+            break
+        if steps >= cfg.max_steps:
+            status, reason = "budget_exceeded", "max_steps %d" % cfg.max_steps
+            break
+        if cost > cfg.max_cost_usd:
+            status, reason = "budget_exceeded", "max_cost %.2f" % cfg.max_cost_usd
+            break
+        if time.time() - started > cfg.wall_clock_s:
+            status, reason = "budget_exceeded", "wall_clock %ds" % cfg.wall_clock_s
+            break
+
+        call = _next(planner, mode, history, ctx, journal)
+        if call is None:
+            status, reason = "done", "panel complete"
+            break
+        if call.get("final") is not None:
+            journal.append("assistant", {"content": call["final"]})
+            status, reason = "done", "model finished"
+            break
+
+        steps += 1
+        name = call.get("name", "")
+        args = call.get("arguments") or {}
+        decision, detail = policy.decide(call)
+
+        if decision == "reject":
+            journal.append("step_error", {"call": call, "error": {"code": "rejected",
+                                                                   "message": detail}})
+            printer.step(steps, name, args, {"error": detail})
+            streak[name] = streak.get(name, 0) + 1
+            if streak[name] >= FAIL_STREAK:
+                status, reason = "failed", "consecutive failures: %s" % name
+                break
+            continue
+
+        journal.append("step_proposed", {"call": call, "idempotency_key":
+                                         _payload_hash({"run": run_id, "seq": steps})})
+
+        if decision == "needs_human":
+            journal.append("step_result", {"call": call, "result": {"ok": False,
+                           "error": {"code": "requires_human", "message": detail}},
+                           "cost_usd": 0})
+            printer.step(steps, name, args, {"suspended": True})
+            status, reason = "needs_human", "%s awaits approval" % name
+            break
+
+        if decision == "dry_run":
+            predicted = {"predicted": True, "tool": name,
+                         "target": args.get("patient_id"),
+                         "payload_hash": _payload_hash(args)}
+            journal.append("step_result", {"call": call, "result": {"ok": True,
+                           "data": predicted}, "cost_usd": 0, "dry_run": True})
+            history.append({"call": call, "result": {"ok": True, "data": predicted}})
+            printer.step(steps, name, args, predicted)
+            continue
+
+        result = tools.dispatch(ctx, name, args)
+        ok = bool(result.get("ok"))
+        if ok:
+            streak[name] = 0
+        else:
+            streak[name] = streak.get(name, 0) + 1
+        journal.append("step_result" if ok else "step_error",
+                       {"call": call, "result": result, "cost_usd": 0.0})
+        history.append({"call": call, "result": result})
+        printer.step(steps, name, args, result)
+
+        if streak.get(name, 0) >= FAIL_STREAK:
+            status, reason = "failed", "consecutive failures: %s" % name
+            break
+
+    journal.append("terminal", {"status": status, "reason": reason, "steps": steps,
+                                "cost_usd": round(cost, 4)})
+    printer.done(status, reason, run_dir)
+    return {"run_id": run_id, "run_dir": run_dir, "status": status, "reason": reason,
+            "steps": steps, "exit": EXIT.get(status, 3)}
+
+
+def _hosts() -> list[str]:
+    raw = os.environ.get("BANTAY_ALLOWED_HOSTS", "")
+    return [h.strip() for h in raw.split(",") if h.strip()]
+
+
+def _planner(cfg: RunConfig):
+    if cfg.mock:
+        return llm.MockPlanner(), "mock"
+    planner, mode = llm.select(_hosts())
+    if mode == "mock":
+        return planner, "mock"
+    return planner, "live"
+
+
+def _next(planner, mode, history, ctx, journal):
+    if mode == "mock":
+        return planner.next_call(history, ctx)
+    messages = _messages(history)
+    try:
+        return planner.next_call(messages, tools.describe(), ctx.policy)
+    except Exception as exc:
+        journal.append("step_error", {"call": {}, "error": {
+            "code": "llm_error", "message": "%s: %s" % (type(exc).__name__, exc)}})
+        return {"name": "", "arguments": {}, "error": str(exc)}
+
+
+def _messages(history: list[dict]) -> list[dict]:
+    system = ("You are Bantay, a clinician-facing pre-clinic briefing agent. "
+              "Never diagnose, never dose, never message a patient without approval. "
+              "Use the tools; cite record ids.")
+    msgs = [{"role": "system", "content": system},
+            {"role": "user", "content": "Prepare briefs for tomorrow's panel."}]
+    for h in history:
+        call = h.get("call") or {}
+        name = call.get("name") or ""
+        msgs.append({"role": "assistant", "content": None, "tool_calls": [{
+            "id": "call_%d" % len(msgs), "type": "function",
+            "function": {"name": name,
+                         "arguments": json.dumps(call.get("arguments") or {})}}]})
+        msgs.append({"role": "tool", "tool_call_id": "call_%d" % (len(msgs) - 1),
+                     "content": json.dumps((h.get("result") or {}), ensure_ascii=False)[:4000]})
+    return msgs
+
+
+def replay_run(run_dir: str) -> dict:
+    return replay(os.path.join(run_dir, "journal.jsonl"))

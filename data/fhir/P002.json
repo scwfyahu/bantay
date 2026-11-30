@@ -1,0 +1,371 @@
+{
+  "resourceType": "Bundle",
+  "type": "collection",
+  "patient": {
+    "id": "P002",
+    "name": "Mock Patient 002",
+    "sex": "M",
+    "age": 68,
+    "birthDate": "1958-07-14"
+  },
+  "_appointment": {
+    "when": "2026-12-01T08:00:00+08:00",
+    "clinic": "Internal Medicine"
+  },
+  "_narrative": {
+    "appt-1": "Internal Medicine appointment on 2026-12-01T08:00:00+08:00.",
+    "obs-1": "Respiratory rate 26 /min (2026-11-29T20:00:00Z).",
+    "obs-2": "SpO2 90 % (2026-11-29T20:00:00Z).",
+    "obs-3": "Supplemental oxygen true (2026-11-29T20:00:00Z).",
+    "obs-4": "Systolic blood pressure 92 mmHg (2026-11-29T20:00:00Z).",
+    "obs-5": "Heart rate 132 bpm (2026-11-29T20:00:00Z).",
+    "obs-6": "Consciousness C (2026-11-29T20:00:00Z).",
+    "obs-7": "Temperature 39.2 C (2026-11-29T20:00:00Z).",
+    "obs-8": "NEWS2 total 18 score (2026-11-29T20:00:00Z).",
+    "obs-9": "Lactate 3.2 mmol/L (2026-11-29T19:00:00Z).",
+    "obs-10": "White cell count 17.4 x10^9/L (2026-11-29T19:00:00Z)."
+  },
+  "_facts": [
+    {
+      "fact_id": "F001",
+      "kind": "appointment",
+      "name": "appointment",
+      "value": "Internal Medicine",
+      "unit": "",
+      "ts": "2026-12-01T08:00:00+08:00",
+      "record_id": "appt-1",
+      "span": [
+        0,
+        59
+      ]
+    },
+    {
+      "fact_id": "F002",
+      "kind": "vital",
+      "name": "respiratory_rate",
+      "value": 26,
+      "unit": "/min",
+      "ts": "2026-11-29T20:00:00Z",
+      "record_id": "obs-1",
+      "span": [
+        0,
+        48
+      ]
+    },
+    {
+      "fact_id": "F003",
+      "kind": "vital",
+      "name": "spo2",
+      "value": 90,
+      "unit": "%",
+      "ts": "2026-11-29T20:00:00Z",
+      "record_id": "obs-2",
+      "span": [
+        0,
+        33
+      ]
+    },
+    {
+      "fact_id": "F004",
+      "kind": "vital",
+      "name": "oxygen",
+      "value": true,
+      "unit": "",
+      "ts": "2026-11-29T20:00:00Z",
+      "record_id": "obs-3",
+      "span": [
+        0,
+        48
+      ]
+    },
+    {
+      "fact_id": "F005",
+      "kind": "vital",
+      "name": "systolic_bp",
+      "value": 92,
+      "unit": "mmHg",
+      "ts": "2026-11-29T20:00:00Z",
+      "record_id": "obs-4",
+      "span": [
+        0,
+        55
+      ]
+    },
+    {
+      "fact_id": "F006",
+      "kind": "vital",
+      "name": "heart_rate",
+      "value": 132,
+      "unit": "bpm",
+      "ts": "2026-11-29T20:00:00Z",
+      "record_id": "obs-5",
+      "span": [
+        0,
+        42
+      ]
+    },
+    {
+      "fact_id": "F007",
+      "kind": "vital",
+      "name": "consciousness",
+      "value": "C",
+      "unit": "",
+      "ts": "2026-11-29T20:00:00Z",
+      "record_id": "obs-6",
+      "span": [
+        0,
+        39
+      ]
+    },
+    {
+      "fact_id": "F008",
+      "kind": "vital",
+      "name": "temperature_c",
+      "value": 39.2,
+      "unit": "C",
+      "ts": "2026-11-29T20:00:00Z",
+      "record_id": "obs-7",
+      "span": [
+        0,
+        42
+      ]
+    },
+    {
+      "fact_id": "F009",
+      "kind": "vital",
+      "name": "news2",
+      "value": 18,
+      "unit": "score",
+      "ts": "2026-11-29T20:00:00Z",
+      "record_id": "obs-8",
+      "span": [
+        0,
+        44
+      ]
+    },
+    {
+      "fact_id": "F010",
+      "kind": "lab",
+      "name": "lactate",
+      "value": 3.2,
+      "unit": "mmol/L",
+      "ts": "2026-11-29T19:00:00Z",
+      "record_id": "obs-9",
+      "span": [
+        0,
+        42
+      ]
+    },
+    {
+      "fact_id": "F011",
+      "kind": "lab",
+      "name": "wbc",
+      "value": 17.4,
+      "unit": "x10^9/L",
+      "ts": "2026-11-29T19:00:00Z",
+      "record_id": "obs-10",
+      "span": [
+        0,
+        53
+      ]
+    }
+  ],
+  "_meta": {
+    "generated_at": "2026-11-30T00:00:00Z",
+    "seed": 20261130,
+    "synthetic": true
+  },
+  "entry": [
+    {
+      "resource": {
+        "resourceType": "Appointment",
+        "id": "appt-1",
+        "status": "booked",
+        "start": "2026-12-01T08:00:00+08:00",
+        "description": "Internal Medicine",
+        "participant": [
+          {
+            "actor": {
+              "reference": "Patient/P002"
+            },
+            "status": "accepted"
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "obs-1",
+        "status": "final",
+        "code": {
+          "text": "respiratory_rate"
+        },
+        "subject": {
+          "reference": "Patient/P002"
+        },
+        "effectiveDateTime": "2026-11-29T20:00:00Z",
+        "valueQuantity": {
+          "value": 26,
+          "unit": "/min"
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "obs-2",
+        "status": "final",
+        "code": {
+          "text": "spo2"
+        },
+        "subject": {
+          "reference": "Patient/P002"
+        },
+        "effectiveDateTime": "2026-11-29T20:00:00Z",
+        "valueQuantity": {
+          "value": 90,
+          "unit": "%"
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "obs-3",
+        "status": "final",
+        "code": {
+          "text": "oxygen"
+        },
+        "subject": {
+          "reference": "Patient/P002"
+        },
+        "effectiveDateTime": "2026-11-29T20:00:00Z",
+        "valueBoolean": true
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "obs-4",
+        "status": "final",
+        "code": {
+          "text": "systolic_bp"
+        },
+        "subject": {
+          "reference": "Patient/P002"
+        },
+        "effectiveDateTime": "2026-11-29T20:00:00Z",
+        "valueQuantity": {
+          "value": 92,
+          "unit": "mmHg"
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "obs-5",
+        "status": "final",
+        "code": {
+          "text": "heart_rate"
+        },
+        "subject": {
+          "reference": "Patient/P002"
+        },
+        "effectiveDateTime": "2026-11-29T20:00:00Z",
+        "valueQuantity": {
+          "value": 132,
+          "unit": "bpm"
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "obs-6",
+        "status": "final",
+        "code": {
+          "text": "consciousness"
+        },
+        "subject": {
+          "reference": "Patient/P002"
+        },
+        "effectiveDateTime": "2026-11-29T20:00:00Z",
+        "valueString": "C"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "obs-7",
+        "status": "final",
+        "code": {
+          "text": "temperature_c"
+        },
+        "subject": {
+          "reference": "Patient/P002"
+        },
+        "effectiveDateTime": "2026-11-29T20:00:00Z",
+        "valueQuantity": {
+          "value": 39.2,
+          "unit": "C"
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "obs-8",
+        "status": "final",
+        "code": {
+          "text": "news2"
+        },
+        "subject": {
+          "reference": "Patient/P002"
+        },
+        "effectiveDateTime": "2026-11-29T20:00:00Z",
+        "valueQuantity": {
+          "value": 18,
+          "unit": "score"
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "obs-9",
+        "status": "final",
+        "code": {
+          "text": "lactate"
+        },
+        "subject": {
+          "reference": "Patient/P002"
+        },
+        "effectiveDateTime": "2026-11-29T19:00:00Z",
+        "valueQuantity": {
+          "value": 3.2,
+          "unit": "mmol/L"
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "obs-10",
+        "status": "final",
+        "code": {
+          "text": "wbc"
+        },
+        "subject": {
+          "reference": "Patient/P002"
+        },
+        "effectiveDateTime": "2026-11-29T19:00:00Z",
+        "valueQuantity": {
+          "value": 17.4,
+          "unit": "x10^9/L"
+        }
+      }
+    }
+  ]
+}

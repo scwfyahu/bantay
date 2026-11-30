@@ -121,7 +121,7 @@ over-trust.
 
 | Decision | Alternative | Why we chose this |
 |---|---|---|
-| Own clinical scores (~150 lines) | `pip install medcalc` | medcalc is MIT and its numerics are verified, but it **crashes on import** unless `mcp<2` is pinned, is one 5,512-line file with no tests, and has no qSOFA. We use it as a **test oracle** instead — `tests/test_rules.py` cross-checks our NEWS2 and CKD-EPI against its verified values. |
+| Own clinical scores (~150 lines) | `pip install medcalc` | medcalc is MIT and its numerics are verified, but it **crashes on import** unless `mcp<2` is pinned, is one 5,512-line file with no tests, and has no qSOFA. We keep it out of the dependency graph and check our scores against published worked examples in `tests/test_rules.py` instead. |
 | Hand-written negation rules (~30) | `negspaCy` | negspaCy works, but pulls spaCy and a ~100 MB model, which breaks the 15-minute setup promise. "No history of MI" must not read as "MI", so we handle the cases the corpus actually contains and document the gap. |
 | Curated DDI table | RxNav / DrugBank | RxNav's interaction endpoint returns **404**; it is gone. DrugBank academic downloads are paused. A curated 100–300 pair CSV is honest; a dead API call is not. |
 | Own append-only JSONL trace | Langfuse / Phoenix / Logfire | Logfire's UI is closed-source, Langfuse is NOASSERTION after EE carve-outs, Phoenix is Elastic-2.0. Our JSONL is 60 lines, greppable after a crash, and hash-chained. |

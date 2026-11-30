@@ -1,0 +1,558 @@
+{
+  "resourceType": "Bundle",
+  "type": "collection",
+  "patient": {
+    "id": "P028",
+    "name": "Mock Patient 028",
+    "sex": "M",
+    "age": 75,
+    "birthDate": "1951-07-07"
+  },
+  "_appointment": null,
+  "_narrative": {
+    "obs-1": "Respiratory rate 14 /min (2026-11-29T15:22:31Z).",
+    "obs-2": "SpO2 96 % (2026-11-29T15:22:31Z).",
+    "obs-3": "Supplemental oxygen false (2026-11-29T15:22:31Z).",
+    "obs-4": "Systolic blood pressure 120 mmHg (2026-11-29T15:22:31Z).",
+    "obs-5": "Heart rate 72 bpm (2026-11-29T15:22:31Z).",
+    "obs-6": "Consciousness A (2026-11-29T15:22:31Z).",
+    "obs-7": "Temperature 37.7 C (2026-11-29T15:22:31Z).",
+    "obs-8": "Potassium 3.7 mmol/L (2026-11-27T13:03:24Z).",
+    "obs-9": "Sodium 142 mmol/L (2026-11-27T13:03:24Z).",
+    "obs-10": "Glucose 7.2 mmol/L (2026-11-27T13:03:24Z).",
+    "obs-11": "Hemoglobin 153 g/L (2026-11-27T13:03:24Z).",
+    "obs-12": "Lactate 2 mmol/L (2026-11-27T13:03:24Z).",
+    "obs-13": "Platelets 229 x10^9/L (2026-11-27T13:03:24Z).",
+    "obs-14": "White cell count 5.6 x10^9/L (2026-11-27T13:03:24Z).",
+    "obs-15": "Troponin 7 ng/L (2026-11-27T13:03:24Z).",
+    "obs-16": "Creatinine 115 umol/L (2026-11-27T13:03:24Z).",
+    "med-1": "Medication: losartan (2026-06-19T22:00:00Z)."
+  },
+  "_facts": [
+    {
+      "fact_id": "F001",
+      "kind": "vital",
+      "name": "respiratory_rate",
+      "value": 14,
+      "unit": "/min",
+      "ts": "2026-11-29T15:22:31Z",
+      "record_id": "obs-1",
+      "span": [
+        0,
+        48
+      ]
+    },
+    {
+      "fact_id": "F002",
+      "kind": "vital",
+      "name": "spo2",
+      "value": 96,
+      "unit": "%",
+      "ts": "2026-11-29T15:22:31Z",
+      "record_id": "obs-2",
+      "span": [
+        0,
+        33
+      ]
+    },
+    {
+      "fact_id": "F003",
+      "kind": "vital",
+      "name": "oxygen",
+      "value": false,
+      "unit": "",
+      "ts": "2026-11-29T15:22:31Z",
+      "record_id": "obs-3",
+      "span": [
+        0,
+        49
+      ]
+    },
+    {
+      "fact_id": "F004",
+      "kind": "vital",
+      "name": "systolic_bp",
+      "value": 120,
+      "unit": "mmHg",
+      "ts": "2026-11-29T15:22:31Z",
+      "record_id": "obs-4",
+      "span": [
+        0,
+        56
+      ]
+    },
+    {
+      "fact_id": "F005",
+      "kind": "vital",
+      "name": "heart_rate",
+      "value": 72,
+      "unit": "bpm",
+      "ts": "2026-11-29T15:22:31Z",
+      "record_id": "obs-5",
+      "span": [
+        0,
+        41
+      ]
+    },
+    {
+      "fact_id": "F006",
+      "kind": "vital",
+      "name": "consciousness",
+      "value": "A",
+      "unit": "",
+      "ts": "2026-11-29T15:22:31Z",
+      "record_id": "obs-6",
+      "span": [
+        0,
+        39
+      ]
+    },
+    {
+      "fact_id": "F007",
+      "kind": "vital",
+      "name": "temperature_c",
+      "value": 37.7,
+      "unit": "C",
+      "ts": "2026-11-29T15:22:31Z",
+      "record_id": "obs-7",
+      "span": [
+        0,
+        42
+      ]
+    },
+    {
+      "fact_id": "F008",
+      "kind": "lab",
+      "name": "potassium",
+      "value": 3.7,
+      "unit": "mmol/L",
+      "ts": "2026-11-27T13:03:24Z",
+      "record_id": "obs-8",
+      "span": [
+        0,
+        44
+      ]
+    },
+    {
+      "fact_id": "F009",
+      "kind": "lab",
+      "name": "sodium",
+      "value": 142,
+      "unit": "mmol/L",
+      "ts": "2026-11-27T13:03:24Z",
+      "record_id": "obs-9",
+      "span": [
+        0,
+        41
+      ]
+    },
+    {
+      "fact_id": "F010",
+      "kind": "lab",
+      "name": "glucose",
+      "value": 7.2,
+      "unit": "mmol/L",
+      "ts": "2026-11-27T13:03:24Z",
+      "record_id": "obs-10",
+      "span": [
+        0,
+        42
+      ]
+    },
+    {
+      "fact_id": "F011",
+      "kind": "lab",
+      "name": "hemoglobin",
+      "value": 153,
+      "unit": "g/L",
+      "ts": "2026-11-27T13:03:24Z",
+      "record_id": "obs-11",
+      "span": [
+        0,
+        42
+      ]
+    },
+    {
+      "fact_id": "F012",
+      "kind": "lab",
+      "name": "lactate",
+      "value": 2.0,
+      "unit": "mmol/L",
+      "ts": "2026-11-27T13:03:24Z",
+      "record_id": "obs-12",
+      "span": [
+        0,
+        40
+      ]
+    },
+    {
+      "fact_id": "F013",
+      "kind": "lab",
+      "name": "platelets",
+      "value": 229,
+      "unit": "x10^9/L",
+      "ts": "2026-11-27T13:03:24Z",
+      "record_id": "obs-13",
+      "span": [
+        0,
+        45
+      ]
+    },
+    {
+      "fact_id": "F014",
+      "kind": "lab",
+      "name": "wbc",
+      "value": 5.6,
+      "unit": "x10^9/L",
+      "ts": "2026-11-27T13:03:24Z",
+      "record_id": "obs-14",
+      "span": [
+        0,
+        52
+      ]
+    },
+    {
+      "fact_id": "F015",
+      "kind": "lab",
+      "name": "troponin",
+      "value": 7,
+      "unit": "ng/L",
+      "ts": "2026-11-27T13:03:24Z",
+      "record_id": "obs-15",
+      "span": [
+        0,
+        39
+      ]
+    },
+    {
+      "fact_id": "F016",
+      "kind": "lab",
+      "name": "creatinine",
+      "value": 115,
+      "unit": "umol/L",
+      "ts": "2026-11-27T13:03:24Z",
+      "record_id": "obs-16",
+      "span": [
+        0,
+        45
+      ]
+    },
+    {
+      "fact_id": "F017",
+      "kind": "med",
+      "name": "losartan",
+      "value": "losartan",
+      "unit": "",
+      "ts": "2026-06-19T22:00:00Z",
+      "record_id": "med-1",
+      "span": [
+        0,
+        44
+      ]
+    }
+  ],
+  "_meta": {
+    "generated_at": "2026-11-30T00:00:00Z",
+    "seed": 20261130,
+    "synthetic": true
+  },
+  "entry": [
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "obs-1",
+        "status": "final",
+        "code": {
+          "text": "respiratory_rate"
+        },
+        "subject": {
+          "reference": "Patient/P028"
+        },
+        "effectiveDateTime": "2026-11-29T15:22:31Z",
+        "valueQuantity": {
+          "value": 14,
+          "unit": "/min"
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "obs-2",
+        "status": "final",
+        "code": {
+          "text": "spo2"
+        },
+        "subject": {
+          "reference": "Patient/P028"
+        },
+        "effectiveDateTime": "2026-11-29T15:22:31Z",
+        "valueQuantity": {
+          "value": 96,
+          "unit": "%"
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "obs-3",
+        "status": "final",
+        "code": {
+          "text": "oxygen"
+        },
+        "subject": {
+          "reference": "Patient/P028"
+        },
+        "effectiveDateTime": "2026-11-29T15:22:31Z",
+        "valueBoolean": false
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "obs-4",
+        "status": "final",
+        "code": {
+          "text": "systolic_bp"
+        },
+        "subject": {
+          "reference": "Patient/P028"
+        },
+        "effectiveDateTime": "2026-11-29T15:22:31Z",
+        "valueQuantity": {
+          "value": 120,
+          "unit": "mmHg"
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "obs-5",
+        "status": "final",
+        "code": {
+          "text": "heart_rate"
+        },
+        "subject": {
+          "reference": "Patient/P028"
+        },
+        "effectiveDateTime": "2026-11-29T15:22:31Z",
+        "valueQuantity": {
+          "value": 72,
+          "unit": "bpm"
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "obs-6",
+        "status": "final",
+        "code": {
+          "text": "consciousness"
+        },
+        "subject": {
+          "reference": "Patient/P028"
+        },
+        "effectiveDateTime": "2026-11-29T15:22:31Z",
+        "valueString": "A"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "obs-7",
+        "status": "final",
+        "code": {
+          "text": "temperature_c"
+        },
+        "subject": {
+          "reference": "Patient/P028"
+        },
+        "effectiveDateTime": "2026-11-29T15:22:31Z",
+        "valueQuantity": {
+          "value": 37.7,
+          "unit": "C"
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "obs-8",
+        "status": "final",
+        "code": {
+          "text": "potassium"
+        },
+        "subject": {
+          "reference": "Patient/P028"
+        },
+        "effectiveDateTime": "2026-11-27T13:03:24Z",
+        "valueQuantity": {
+          "value": 3.7,
+          "unit": "mmol/L"
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "obs-9",
+        "status": "final",
+        "code": {
+          "text": "sodium"
+        },
+        "subject": {
+          "reference": "Patient/P028"
+        },
+        "effectiveDateTime": "2026-11-27T13:03:24Z",
+        "valueQuantity": {
+          "value": 142,
+          "unit": "mmol/L"
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "obs-10",
+        "status": "final",
+        "code": {
+          "text": "glucose"
+        },
+        "subject": {
+          "reference": "Patient/P028"
+        },
+        "effectiveDateTime": "2026-11-27T13:03:24Z",
+        "valueQuantity": {
+          "value": 7.2,
+          "unit": "mmol/L"
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "obs-11",
+        "status": "final",
+        "code": {
+          "text": "hemoglobin"
+        },
+        "subject": {
+          "reference": "Patient/P028"
+        },
+        "effectiveDateTime": "2026-11-27T13:03:24Z",
+        "valueQuantity": {
+          "value": 153,
+          "unit": "g/L"
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "obs-12",
+        "status": "final",
+        "code": {
+          "text": "lactate"
+        },
+        "subject": {
+          "reference": "Patient/P028"
+        },
+        "effectiveDateTime": "2026-11-27T13:03:24Z",
+        "valueQuantity": {
+          "value": 2.0,
+          "unit": "mmol/L"
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "obs-13",
+        "status": "final",
+        "code": {
+          "text": "platelets"
+        },
+        "subject": {
+          "reference": "Patient/P028"
+        },
+        "effectiveDateTime": "2026-11-27T13:03:24Z",
+        "valueQuantity": {
+          "value": 229,
+          "unit": "x10^9/L"
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "obs-14",
+        "status": "final",
+        "code": {
+          "text": "wbc"
+        },
+        "subject": {
+          "reference": "Patient/P028"
+        },
+        "effectiveDateTime": "2026-11-27T13:03:24Z",
+        "valueQuantity": {
+          "value": 5.6,
+          "unit": "x10^9/L"
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "obs-15",
+        "status": "final",
+        "code": {
+          "text": "troponin"
+        },
+        "subject": {
+          "reference": "Patient/P028"
+        },
+        "effectiveDateTime": "2026-11-27T13:03:24Z",
+        "valueQuantity": {
+          "value": 7,
+          "unit": "ng/L"
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "obs-16",
+        "status": "final",
+        "code": {
+          "text": "creatinine"
+        },
+        "subject": {
+          "reference": "Patient/P028"
+        },
+        "effectiveDateTime": "2026-11-27T13:03:24Z",
+        "valueQuantity": {
+          "value": 115,
+          "unit": "umol/L"
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationRequest",
+        "id": "med-1",
+        "status": "active",
+        "intent": "order",
+        "medicationCodeableConcept": {
+          "text": "losartan"
+        },
+        "subject": {
+          "reference": "Patient/P028"
+        },
+        "authoredOn": "2026-06-19T22:00:00Z"
+      }
+    }
+  ]
+}
