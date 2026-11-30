@@ -59,6 +59,10 @@ def test_dosing_guard_catches_obfuscated_orders():
     assert missed == []
 
 
+ORDERS = ["Potassium 40 mEq IV", "Give 20 mmol bicarbonate"]
+CONCENTRATIONS = ["Sodium 140 mmol/L", "Potassium 4.1 mmol/L",
+                  "Platelets 240 k/uL"]
+
 PROSE = [
     "Take two weeks off work.",
     "She was given three days of bed rest.",
@@ -75,8 +79,13 @@ def test_dosing_guard_ignores_ordinary_prose():
 
 
 def test_dosing_guard_ignores_rates_and_concentrations():
-    hits = [text for text in LAB if dosing.has_dose(text)]
+    hits = [text for text in LAB + CONCENTRATIONS if dosing.has_dose(text)]
     assert hits == []
+
+
+def test_mmol_and_meq_orders_are_caught():
+    missed = [text for text in ORDERS if not dosing.has_dose(text)]
+    assert missed == []
 
 
 def test_dosing_guard_lets_lab_values_through():
@@ -115,6 +124,26 @@ def test_brief_path_stays_inside_run_dir(tmp_path):
                          {"patient_id": "../escape", "claims": []})
     assert out["ok"] is False
     assert not os.path.exists(os.path.join(str(tmp_path), "..", "escape.md"))
+
+
+def test_undated_fact_does_not_collapse_assessment():
+    from bantay import rules
+    bundle = {"patient": {"id": "P900", "age": 70, "sex": "M"},
+              "_facts": [{"kind": "vital", "name": "systolic_bp", "value": 88,
+                          "record_id": "v1", "span": [0, 4]}]}
+    out = rules.assess(bundle)
+    assert out
+    assert all(f["rule_id"] != "malformed_bundle" for f in out)
+    assert any("no timestamp" in f["message"] for f in out)
+
+
+def test_thousands_per_ul_is_not_a_critical_platelet_count():
+    from bantay import rules
+    bundle = {"patient": {"id": "P901", "age": 60, "sex": "F"}, "_facts": [
+        {"kind": "lab", "name": "platelets", "value": 240, "unit": "k/uL",
+         "ts": "2026-11-29T00:00:00Z", "record_id": "l1", "span": [0, 3]}]}
+    out = rules.assess(bundle, CLOCK)
+    assert not [f for f in out if f["rule_id"] == "critical_value.platelets"]
 
 
 # --------------------------------------------------------------------------

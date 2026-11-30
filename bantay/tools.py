@@ -216,12 +216,15 @@ def _list_appointments(ctx: Context, window_hours: int = 24) -> dict:
         when = _parse_ts(appt.get("when", ""))
         if when and (horizon is None or ctx.now <= when <= horizon):
             out.append({"patient_id": pid, "when": appt.get("when"), "clinic": appt.get("clinic", "clinic")})
+    fhir_dir = os.path.join(ctx.data_dir, "fhir")
     scanned = len(ctx.patient_ids())
     result = {"count": len(out), "appointments": out, "skipped": skipped,
               "panel_scanned": scanned}
-    if not out:
+    if not os.path.isdir(fhir_dir):
+        result["config_error"] = "no fhir directory at %s" % fhir_dir
+    elif not out:
         result["error_hint"] = ("no appointment matched the window" if scanned
-                                else "no patient bundles found in %s/fhir" % ctx.data_dir)
+                                else "no patient bundles found in %s" % fhir_dir)
     return result
 
 

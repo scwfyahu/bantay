@@ -206,6 +206,13 @@ def execute(cfg: RunConfig) -> dict:
         if ok and name == "list_appointments":
             data = result.get("data") or {}
             panel_scanned = int(data.get("panel_scanned") or 0)
+            if data.get("config_error"):
+                journal.append("step_error", {
+                    "call": call, "cost_usd": step_cost, "result": result,
+                    "error": {"code": "data_dir", "message": data["config_error"],
+                              "retryable": False}})
+                status, reason = "failed", "data directory: %s" % data["config_error"]
+                break
             if not data.get("count") and not data.get("appointments"):
                 journal.append("step_error", {
                     "call": call, "cost_usd": step_cost,

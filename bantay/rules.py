@@ -388,8 +388,10 @@ def normalise_value(fact: dict) -> Any:
         return float(value) * 1000.0
     if name == "creatinine" and unit in ("mg/l", "mg/liter", "mg/litre"):
         return float(value) / 1000.0
-    if name in ("platelets", "wbc") and unit in ("cells/ul", "cells/µl", "k/ul"):
+    if name in ("platelets", "wbc") and unit in ("cells/ul", "cells/µl"):
         return float(value) / 1000.0
+    if name in ("platelets", "wbc") and unit in ("k/ul", "10^3/ul"):
+        return float(value)  # thousands per uL is the same scale as 10^9/L
     return value
 
 
@@ -401,6 +403,8 @@ def creatinine_mgdl(fact: dict) -> float:
         return value / 88.4
     if "mg/dl" in unit:
         return value
+    if unit in ("mg/l", "mg/liter", "mg/litre"):
+        return value / 1000.0
     return value / 88.4 if value > 20 else value
 
 
@@ -647,12 +651,16 @@ def _assess(bundle: dict, now) -> list[dict]:
                 lab_by_name["creatinine"].get("ts")))
 
     for stale in staleness(_facts(bundle), now):
+        if stale.get("age_days") is None:
+            message = ("%s has no timestamp - age unknown, not assumed current"
+                       % stale["name"])
+        else:
+            message = ("%s is %.1f days old (limit %.0f days) - value unknown, not inferred"
+                       % (stale["name"], stale["age_days"],
+                          LAB_MAX_AGE_DAYS if stale["kind"] == "lab" else 1.0))
         findings.append(_finding(
-            "stale", "unknown",
-            "%s is %.1f days old (limit %.0f days) - value unknown, not inferred" % (
-                stale["name"], stale["age_days"],
-                LAB_MAX_AGE_DAYS if stale["kind"] == "lab" else 1.0),
-            pid, [stale["evidence"]] if stale["evidence"] else [], ts=stale.get("ts")))
+            "stale", "unknown", message, pid,
+            [stale["evidence"]] if stale["evidence"] else [], ts=stale.get("ts")))
 
     for conflict in conflicting_values(_facts(bundle), now):
         findings.append(_finding(

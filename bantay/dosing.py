@@ -65,6 +65,7 @@ _WORD_NUMBERS = {
 # Units that can only be a drug amount (never a lab concentration).
 _DOSE_UNITS = {
     "mg", "mcg", "ug", "µg", "μg", "g", "gm", "gms", "gram", "grams", "gr",
+    "mmol", "meq", "mEq",
     "grain", "grains", "iu", "unit", "units", "u", "ml", "cc",
     "milligram", "milligrams", "microgram", "micrograms", "microgramme",
     "gramme", "grammes", "kilogram", "kilograms",

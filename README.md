@@ -71,9 +71,9 @@ The committed run is not under `runs/` (that directory is gitignored). To check 
 shipped audit trail exactly as a judge would:
 
 ```bash
-python bantay.py verify run-20261130T090000-07e7af --out traces
-python bantay.py replay run-20261130T090000-07e7af --out traces
-python bantay.py trace  run-20261130T090000-07e7af --out traces   # re-render trace.html
+python bantay.py verify run-20261130T090000-3292dc --out traces
+python bantay.py replay run-20261130T090000-3292dc --out traces
+python bantay.py trace  run-20261130T090000-3292dc --out traces   # re-render trace.html
 ```
 
 **No API key, no Docker, no Java, no database server, no network.** The repo ships 40
@@ -127,7 +127,7 @@ otherwise.
 
 ## What you should see
 
-Real output from the committed run (`traces/run-20261130T090000-07e7af/`):
+Real output from the committed run (`traces/run-20261130T090000-3292dc/`):
 
 ```
   0.0s   1 → list_appointments  {"window_hours": 24}      risk=read
@@ -198,14 +198,14 @@ Everything above is implemented and tested — this is not a plan.
 guard modules).
 - `data/` — 40 synthetic patients (`seed.py` regenerates them byte-identically), cohort
   outcomes and Metro Manila facilities.
-- `tests/` — 69 tests: rules and units, stats, journal tampering/truncation/downgrade,
+- `tests/` — 72 tests: rules and units, stats, journal tampering/truncation/downgrade,
   allowlist and schema rejection, dose-language bypasses, path containment, dry-run,
   approval resume, brief anchoring, the mock run end-to-end, and both trap packs.
 - `tools/demo_video.py` — renders the demo from `traces/`; no footage is stored or faked.
 - `tools/official_trap_pack.py` + `tools/minipytest.py` — the official-pack runner and a
   pytest-free test runner, so a judge needs neither the pack tooling nor pip.
 - `traces/kill-switch/` — a run stopped on purpose mid tool call.
-- `traces/run-20261130T090000-07e7af/` — a real committed run: `journal.jsonl`,
+- `traces/run-20261130T090000-3292dc/` — a real committed run: `journal.jsonl`,
   `briefs/*.md`, `escalations.jsonl`, and `trace.html` (self-contained, chain verified).
 - `docs/PLAN.md` — the pre-kickoff plan, kept for the record.
 - `docs/SPEC.md` — the buildable spec the code was written against.
@@ -216,7 +216,7 @@ guard modules).
 |---|---|
 | Public repo, OSI-approved licence | MIT, `LICENSE`; https://github.com/scwfyahu/bantay |
 | Demo ≤3 min, one unattended run, trigger to result | [`demo/bantay-demo.mp4`](demo/bantay-demo.mp4) (1:45) |
-| Runs in <15 min from the README, no keys | `python bantay.py run --mock` — one command, under a second; `python bantay.py test` runs the 69 tests with no pytest install |
+| Runs in <15 min from the README, no keys | `python bantay.py run --mock` — one command, under a second; `python bantay.py test` runs the 72 tests with no pytest install |
 | `.env.example`, no secrets | [`.env.example`](.env.example); history scanned clean; `BANTAY_JOURNAL_KEY` keys the audit chain |
 | It acts through real tools | 11 tools; `escalate` writes FHIR `Task`s to `escalations.jsonl` |
 | Trace of what it saw, decided, called | `traces/<run_id>/journal.jsonl` + `trace.html` |
