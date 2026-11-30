@@ -271,7 +271,8 @@ def render_brief(
         severity = _severity(finding)
         if _as_str(finding.get("rule_id")) == "missing":
             continue  # absent data belongs in Unknowns, not in the action list
-        if severity not in ("critical", "high", "unknown") and not _is_staleness(finding):
+        if (severity not in ("critical", "high", "medium", "unknown")
+                and not _is_staleness(finding)):
             continue
         rule_id = _as_str(finding.get("rule_id"))
         key = rule_id or _one_line(finding.get("message"))

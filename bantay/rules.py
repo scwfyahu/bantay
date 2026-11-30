@@ -380,12 +380,16 @@ def normalise_value(fact: dict) -> Any:
     if str(name).startswith("temperature") and (unit in ("f", "degf", "fahrenheit", "\u00b0f")
                                                 or "fahrenheit" in unit):
         return round((float(value) - 32.0) * 5.0 / 9.0, 2)
-    if name == "glucose" and "mg/dl" in unit:
+    if name == "glucose" and ("mg/dl" in unit or unit.strip() == "mg%"):
         return float(value) / 18.0182
     if name in ("hemoglobin", "haemoglobin") and unit in ("g/dl", "g/dl."):
         return float(value) * 10.0
     if name == "troponin" and unit in ("ng/ml", "ug/l", "mcg/l"):
         return float(value) * 1000.0
+    if name == "creatinine" and unit in ("mg/l", "mg/liter", "mg/litre"):
+        return float(value) / 1000.0
+    if name in ("platelets", "wbc") and unit in ("cells/ul", "cells/µl", "k/ul"):
+        return float(value) / 1000.0
     return value
 
 
@@ -617,6 +621,11 @@ def _assess(bundle: dict, now) -> list[dict]:
     # Never compute a score from a stale value: it is UNKNOWN, not inferred.
     patient = bundle.get("patient") or {}
     age = patient.get("age") or 0
+    if creatinine is not None and not age:
+        findings.append(_finding(
+            "egfr_not_computed", "unknown",
+            "creatinine on record but age is missing: eGFR not computed", pid,
+            [_evidence(lab_by_name["creatinine"])] if "creatinine" in lab_by_name else []))
     if creatinine is not None and age and age < 18:
         findings.append(_finding(
             "paediatric_scope", "unknown",

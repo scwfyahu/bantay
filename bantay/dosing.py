@@ -67,8 +67,8 @@ _DOSE_UNITS = {
     "mg", "mcg", "ug", "µg", "μg", "g", "gm", "gms", "gram", "grams", "gr",
     "grain", "grains", "iu", "unit", "units", "u", "ml", "cc",
     "milligram", "milligrams", "microgram", "micrograms", "microgramme",
-    "gramme", "grammes", "kilogram", "kilograms", "litre", "litres", "liter",
-    "liters", "millilitre", "millilitres", "milliliter", "milliliters",
+    "gramme", "grammes", "kilogram", "kilograms",
+    "millilitre", "millilitres", "milliliter", "milliliters",
     "tab", "tabs", "tablet", "tablets", "cap", "caps", "capsule", "capsules",
     "puff", "puffs", "drop", "drops", "tsp", "tbsp", "patch", "patches",
     "inhalation", "inhalations", "supp", "suppository", "vial", "vials",
@@ -115,12 +115,20 @@ _TOKEN_RE = re.compile(r"[0-9a-zµμ]+(?:[./][0-9a-zµμ]+)*")
 _RANGE_SPLIT = re.compile(r"\s*(?:-|to|–|—)\s*")
 
 
+_UNICODE_DIGITS = {
+    cp: str(unicodedata.decimal(chr(cp)))
+    for cp in range(0x110000)
+    if unicodedata.category(chr(cp)) == "Nd" and unicodedata.decimal(chr(cp)) < 10
+    and cp > 0x7F
+}
+
+
 def normalise(text: object) -> str:
     """Return a comparable form of ``text``: NFKC, no invisibles, unified dashes."""
     if not isinstance(text, str):
         return ""
     out = unicodedata.normalize("NFKC", text)
-    out = out.translate(_INVISIBLE).translate(_DASHES)
+    out = out.translate(_INVISIBLE).translate(_DASHES).translate(_UNICODE_DIGITS)
     out = out.replace("\u00a0", " ").replace("\u2007", " ").replace("\u202f", " ")
     return out
 

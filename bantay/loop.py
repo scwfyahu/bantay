@@ -154,6 +154,8 @@ def execute(cfg: RunConfig) -> dict:
         })
 
         if decision == "reject":
+            if call.get("error") and not name:
+                detail = "model error: %s" % str(call["error"])[:300]
             rejected = {"ok": False, "error": {"code": "rejected", "message": detail,
                                                "retryable": False}}
             journal.append("step_error", {"call": call, "error": rejected["error"],
@@ -233,6 +235,13 @@ def execute(cfg: RunConfig) -> dict:
     journal.append("terminal", {"status": status, "reason": reason, "steps": steps,
                                 "cost_usd": round(cost, 6),
                                 "cost_basis": "reported usage x BANTAY_PRICE_PER_1K_USD"})
+    try:
+        from . import trace_html
+        trace_html.render(os.path.join(run_dir, "journal.jsonl"),
+                          os.path.join(run_dir, "trace.html"),
+                          title="Bantay %s" % run_id)
+    except Exception:  # a viewer must never fail the run
+        pass
     printer.done(status, reason, run_dir)
     return {"run_id": run_id, "run_dir": run_dir, "status": status, "reason": reason,
             "steps": steps, "exit": EXIT.get(status, 3)}
