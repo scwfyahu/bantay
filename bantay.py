@@ -21,19 +21,43 @@ DEFAULT_DATA = os.path.join(HERE, "data")
 DEFAULT_RUNS = os.path.join(HERE, "runs")
 
 
+def _unquote(value: str) -> str:
+    """Strip one layer of matching quotes, then any trailing ``# comment``.
+
+    The first version stripped quotes everywhere and kept the comment, so
+    ``BANTAY_ALLOWED_HOSTS="a.test, b.test"  # ,evil.example`` loaded the whole
+    line as hosts - widening the only egress allowlist in the program.
+    """
+    value = value.strip()
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in ("'", '"'):
+        value = value[1:-1]
+        return value
+    out = []
+    for ch in value:
+        if ch == "#":
+            break
+        out.append(ch)
+    return "".join(out).strip()
+
+
 def load_dotenv(path: str = ".env") -> int:
     """Load KEY=VALUE lines from a local .env without overriding the environment."""
     if not os.path.exists(path):
         return 0
     loaded = 0
-    with open(path, encoding="utf-8") as fh:
+    with open(path, encoding="utf-8-sig") as fh:  # utf-8-sig eats a BOM
         for line in fh:
             line = line.strip()
             if not line or line.startswith("#") or "=" not in line:
                 continue
+            if line.startswith("export "):
+                line = line[7:].lstrip()
             key, _, value = line.partition("=")
-            key, value = key.strip(), value.strip().strip('"').strip("'")
-            if key and key not in os.environ:
+            key = key.strip()
+            if not key or not key.replace("_", "").isalnum():
+                continue
+            value = _unquote(value)
+            if key not in os.environ:
                 os.environ[key] = value
                 loaded += 1
     return loaded
@@ -54,9 +78,18 @@ def cmd_run(args) -> int:
             print("error: --live needs BANTAY_API_KEY, BANTAY_BASE_URL and BANTAY_MODEL",
                   file=sys.stderr)
             return 1
+    clock = None
+    if getattr(args, "now", None):
+        from datetime import datetime
+        try:
+            clock = datetime.fromisoformat(args.now.replace("Z", "+00:00"))
+        except ValueError:
+            print("error: --now must be an ISO-8601 timestamp", file=sys.stderr)
+            return 1
     cfg = RunConfig(data_dir=args.data, runs_dir=args.out, panel=args.panel,
                     mock=mock, dry_run=args.dry_run, quiet=args.quiet,
-                    step_delay=args.step_delay, tool_delay=args.tool_delay)
+                    step_delay=args.step_delay, tool_delay=args.tool_delay,
+                    now=clock)
     result = execute(cfg)
     print(json.dumps({k: result[k] for k in ("run_id", "status", "reason", "steps")}))
     return result["exit"]
@@ -79,9 +112,25 @@ def cmd_verify(args) -> int:
     if not os.path.exists(path):
         print("error: no journal at %s" % path, file=sys.stderr)
         return 1
-    result = verify(path)
+    result = verify(path, require_terminal=not args.allow_unsealed)
     print(json.dumps(result))
     return 0 if result["ok"] else 3
+
+
+def cmd_approve(args) -> int:
+    """Resolve the one approval gate of a suspended run (sandbox outbox)."""
+    from bantay.loop import resume
+    run_dir = _run_dir(args.out, args.run_id)
+    if not os.path.isdir(run_dir):
+        print("error: no such run: %s" % args.run_id, file=sys.stderr)
+        return 1
+    try:
+        result = resume(run_dir, args.data, approve=not args.reject)
+    except (RuntimeError, FileNotFoundError) as exc:
+        print("error: %s" % exc, file=sys.stderr)
+        return 1
+    print(json.dumps(result))
+    return 0 if result["status"] in ("done", "cancelled") else 3
 
 
 def cmd_replay(args) -> int:
@@ -194,6 +243,8 @@ def build_parser() -> argparse.ArgumentParser:
     r = sub.add_parser("run", help="run one panel sweep")
     r.add_argument("--panel", default="tomorrow", choices=["tomorrow", "all"])
     r.add_argument("--dry-run", action="store_true")
+    r.add_argument("--now", default=None,
+                   help="pin the clock, ISO-8601 (reproducible runs)")
     r.add_argument("--live", action="store_true", help="use the configured model endpoint")
     r.add_argument("--mock", action="store_true", help="force the deterministic planner")
     r.add_argument("--step-delay", type=float, default=0.0,
@@ -211,8 +262,16 @@ def build_parser() -> argparse.ArgumentParser:
 
     v = sub.add_parser("verify", help="recompute the journal hash chain")
     v.add_argument("run_id")
+    v.add_argument("--allow-unsealed", action="store_true",
+                   help="accept a journal with no terminal event (still-running or crashed)")
     _add_common(v)
     v.set_defaults(func=cmd_verify)
+
+    ap = sub.add_parser("approve", help="approve (or reject) a suspended run's gate")
+    ap.add_argument("run_id")
+    ap.add_argument("--reject", action="store_true", help="decline the pending action instead")
+    _add_common(ap)
+    ap.set_defaults(func=cmd_approve)
 
     rp = sub.add_parser("replay", help="reconstruct terminal state")
     rp.add_argument("run_id")

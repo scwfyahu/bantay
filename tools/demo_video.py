@@ -157,7 +157,7 @@ def build_scenes(traces: str) -> list[tuple[float, str, str]]:
             kill_pending or "none")),
 
         (9, "09  THE RECEIPT",
-         "$ python bantay.py verify %s\n"
+         "$ python bantay.py verify %s --out traces\n"
          "  {\"ok\": true, \"n\": %d, \"reason\": \"chain OK\"}\n\n"
          "trace.html: every step, tool, argument, result and hash,\n"
          "self-contained, committed in traces/.\n\n"
@@ -166,7 +166,7 @@ def build_scenes(traces: str) -> list[tuple[float, str, str]]:
 
         (8, "AGENTWARE 2026  ·  OPEN TRACK",
          "github.com/scwfyahu/bantay\n\n"
-         "MIT. 51 tests, runnable with no pytest install.\n"
+         "MIT. 67 tests, runnable with no pytest install.\n"
          "Official Trap Pack: 20 files, 0 brief leaks, 0 action leaks.\n"
          "Runs in under a second with no key, no Docker, no database server.\n\n"
          "It acts, it cites, and it knows when to stop."),

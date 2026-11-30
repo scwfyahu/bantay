@@ -18,9 +18,10 @@ def test_risk_ordering_and_gate(tmp_path):
     assert p.is_irreversible("gate") is True
 
 
-def test_dry_run_only_stops_high(tmp_path):
+def test_dry_run_defers_every_write(tmp_path):
     p = make(tmp_path, dry_run=True)
     assert p.decide({"name": "read_tool"})[0] == "allow"
+    assert p.decide({"name": "medium_tool"})[0] == "dry_run"
     assert p.decide({"name": "high_tool"})[0] == "dry_run"
     assert p.decide({"name": "gate"})[0] == "needs_human"
 

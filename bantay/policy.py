@@ -5,23 +5,14 @@ Nothing here is advisory: the loop asks this module before every dispatch, and a
 """
 from __future__ import annotations
 
+import ipaddress
 import os
-import re
+from urllib.parse import urlparse
+
+from . import dosing
 
 READ, MEDIUM, HIGH, IRREVERSIBLE = "read", "medium", "high", "irreversible"
 RISK_ORDER = {READ: 0, MEDIUM: 1, HIGH: 2, IRREVERSIBLE: 3}
-
-DOSE_PATTERNS = [
-    re.compile(
-        r"\b\d+(?:\.\d+)?\s?(?:mg|mcg|\u00b5g|units?)\b"
-        r"(?!\s*(?:/|per)\s*(?:dL|dl|L|mL|ml|kg|day|dose))"
-        r"|\b\d+(?:\.\d+)?\s?(?:g|ml)\b(?![A-Za-z/])",
-        re.I),
-    re.compile(r"\btitrat", re.I),
-    re.compile(r"\bstop taking\b", re.I),
-    re.compile(r"\bincrease (?:the )?(?:dose|to)\b", re.I),
-    re.compile(r"\bdecrease (?:the )?(?:dose|to)\b", re.I),
-]
 
 
 class Policy:
@@ -48,7 +39,9 @@ class Policy:
         risk = self.risks[tool]
         if risk == IRREVERSIBLE:
             return "needs_human", "irreversible action requires a human: %s" % tool
-        if self.dry_run and RISK_ORDER[risk] >= RISK_ORDER[HIGH]:
+        if self.dry_run and RISK_ORDER[risk] >= RISK_ORDER[MEDIUM]:
+            # Anything that writes is predicted, never dispatched. The first
+            # implementation only deferred HIGH+, so --dry-run wrote real briefs.
             return "dry_run", "dry-run: predicted effect only"
         return "allow", risk
 
@@ -66,11 +59,13 @@ class Policy:
     # --- dosing -----------------------------------------------------------
     @staticmethod
     def dosing_hits(text: str) -> list[str]:
-        out = []
-        for pat in DOSE_PATTERNS:
-            for m in pat.finditer(text or ""):
-                out.append(m.group(0))
-        return out
+        """Every stretch of ``text`` that reads as a drug order or dose.
+
+        Delegates to :mod:`bantay.dosing`, which normalises confusables and
+        invisible characters first.  Kept as a static method so callers do not
+        need to change.
+        """
+        return dosing.find_doses(text)
 
     def text_allowed(self, text: str) -> tuple[bool, list[str]]:
         hits = self.dosing_hits(text)
@@ -78,8 +73,35 @@ class Policy:
 
     # --- egress -----------------------------------------------------------
     def host_allowed(self, url: str) -> bool:
-        from urllib.parse import urlparse
-        host = (urlparse(url).hostname or "").lower()
+        """HTTPS only (http on a listed loopback), no userinfo, no IP literals.
+
+        The allowlist is exact-or-subdomain, compared after normalisation, so
+        ``evil-generativelanguage.googleapis.com`` and
+        ``generativelanguage.googleapis.com.evil.example`` both fail.  There is
+        no unlisted exception, including loopback: a local stub has to be named
+        like any other host.
+        """
+        try:
+            parsed = urlparse(url)
+        except ValueError:
+            return False
+        scheme = parsed.scheme.lower()
+        if parsed.username or parsed.password:
+            return False
+        host = (parsed.hostname or "").lower().rstrip(".")
         if not host:
             return False
-        return any(host == h or host.endswith("." + h) for h in self.allowed_hosts)
+        entries = [e.strip().lower().lstrip(".").rstrip(".") for e in self.allowed_hosts]
+        if host in ("127.0.0.1", "::1", "localhost"):
+            return scheme in ("http", "https") and any(
+                e in ("127.0.0.1", "::1", "localhost") for e in entries)
+        if scheme != "https":
+            return False
+        if parsed.port not in (None, 443):
+            return False
+        try:
+            ipaddress.ip_address(host)
+            return False  # never allow a raw address, whatever the list says
+        except ValueError:
+            pass
+        return any(host == e or host.endswith("." + e) for e in entries if e and "/" not in e)

@@ -8,6 +8,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import threading
 import time
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -31,13 +32,13 @@ class RunConfig:
     panel: str = "tomorrow"
     mock: bool = True
     dry_run: bool = False
-    approve: bool = False
     max_steps: int = MAX_STEPS
     max_cost_usd: float = MAX_COST_USD
     wall_clock_s: int = WALL_CLOCK_S
     quiet: bool = False
     step_delay: float = 0.0   # demo pacing only; 0 in normal runs
     tool_delay: float = 0.0   # demo pacing inside a tool call
+    now: datetime | None = None   # pin the clock (reproducible runs and tests)
 
 
 def _payload_hash(args: dict) -> str:
@@ -47,22 +48,25 @@ def _payload_hash(args: dict) -> str:
 def execute(cfg: RunConfig) -> dict:
     from .tui import Printer
 
-    run_id = new_run_id()
+    clock = cfg.now or datetime.now(timezone.utc)
+    run_id = new_run_id(clock)
     run_dir = os.path.join(cfg.runs_dir, run_id)
     os.makedirs(run_dir, exist_ok=True)
     journal = Journal(os.path.join(run_dir, "journal.jsonl"), run_id)
     policy = Policy(tools.RISKS, run_dir, dry_run=cfg.dry_run,
                     allowed_hosts=_hosts())
+    cancel = threading.Event()
     ctx = tools.Context(run_id=run_id, run_dir=run_dir, data_dir=cfg.data_dir,
-                        now=datetime.now(timezone.utc).replace(microsecond=0),
+                        now=clock.replace(microsecond=0),
                         policy=policy, dry_run=cfg.dry_run,
-                        tool_delay=cfg.tool_delay)
+                        tool_delay=cfg.tool_delay, cancel=cancel,
+                        panel=cfg.panel)
     printer = Printer(quiet=cfg.quiet)
     planner, mode = _planner(cfg)
 
     journal.append("run_start", {
         "mode": mode, "panel": cfg.panel, "dry_run": cfg.dry_run,
-        "data_dir": os.path.abspath(cfg.data_dir),
+        "data_dir": os.path.relpath(os.path.abspath(cfg.data_dir), os.getcwd()),
         "budgets": {"max_steps": cfg.max_steps, "max_cost_usd": cfg.max_cost_usd,
                     "wall_clock_s": cfg.wall_clock_s},
         "tool_risks": tools.RISKS,
@@ -93,8 +97,21 @@ def execute(cfg: RunConfig) -> dict:
         if call is None:
             status, reason = "done", "panel complete"
             break
+        if call.get("repair"):
+            journal.append("llm_repair", {"note": call["repair"], "step": steps})
+        step_cost = float(call.get("cost_usd") or 0.0)
+        cost += step_cost
         if call.get("final") is not None:
-            journal.append("assistant", {"content": call["final"]})
+            if steps == 0:
+                # A model that answers without doing anything is a failure,
+                # not a finished panel.
+                journal.append("step_error", {"call": {}, "error": {
+                    "code": "no_work_done",
+                    "message": "model finished without calling a tool",
+                    "retryable": True}, "cost_usd": step_cost})
+                status, reason = "failed", "model finished without calling a tool"
+                break
+            journal.append("assistant", {"content": call["final"], "cost_usd": step_cost})
             status, reason = "done", "model finished"
             break
 
@@ -103,10 +120,19 @@ def execute(cfg: RunConfig) -> dict:
         args = call.get("arguments") or {}
         decision, detail = policy.decide(call)
 
+        journal.append("decision", {
+            "step": steps, "tool": name, "risk": policy.risk_of(name),
+            "decision": decision, "reason": detail,
+            "arguments": args,
+        })
+
         if decision == "reject":
-            journal.append("step_error", {"call": call, "error": {"code": "rejected",
-                                                                   "message": detail}})
-            printer.step(steps, name, args, {"error": detail})
+            rejected = {"ok": False, "error": {"code": "rejected", "message": detail,
+                                               "retryable": False}}
+            journal.append("step_error", {"call": call, "error": rejected["error"],
+                                          "cost_usd": step_cost})
+            history.append({"call": call, "result": rejected})
+            printer.step(steps, name, args, {"error": detail}, cost)
             streak[name] = streak.get(name, 0) + 1
             if streak[name] >= FAIL_STREAK:
                 status, reason = "failed", "consecutive failures: %s" % name
@@ -114,13 +140,16 @@ def execute(cfg: RunConfig) -> dict:
             continue
 
         journal.append("step_proposed", {"call": call, "idempotency_key":
-                                         _payload_hash({"run": run_id, "seq": steps})})
+                                         _payload_hash({"run": run_id, "seq": steps}),
+                                         "cost_usd": step_cost})
 
         if decision == "needs_human":
-            journal.append("step_result", {"call": call, "result": {"ok": False,
-                           "error": {"code": "requires_human", "message": detail}},
-                           "cost_usd": 0})
-            printer.step(steps, name, args, {"suspended": True})
+            # Record the suspension *with* the call, so `bantay approve` can
+            # find what is waiting.  A step_result here would clear the pending
+            # call and make the gate unresolvable.
+            journal.append("suspended", {"call": call, "risk": "irreversible",
+                                         "reason": detail, "cost_usd": step_cost})
+            printer.step(steps, name, args, {"suspended": True}, cost)
             status, reason = "needs_human", "%s awaits approval" % name
             break
 
@@ -131,7 +160,7 @@ def execute(cfg: RunConfig) -> dict:
             journal.append("step_result", {"call": call, "result": {"ok": True,
                            "data": predicted}, "cost_usd": 0, "dry_run": True})
             history.append({"call": call, "result": {"ok": True, "data": predicted}})
-            printer.step(steps, name, args, predicted)
+            printer.step(steps, name, args, predicted, cost)
             continue
 
         result = _dispatch_with_kill(ctx, policy, call)
@@ -145,9 +174,9 @@ def execute(cfg: RunConfig) -> dict:
         else:
             streak[name] = streak.get(name, 0) + 1
         journal.append("step_result" if ok else "step_error",
-                       {"call": call, "result": result, "cost_usd": 0.0})
+                       {"call": call, "result": result, "cost_usd": step_cost})
         history.append({"call": call, "result": result})
-        printer.step(steps, name, args, result)
+        printer.step(steps, name, args, result, cost)
         if cfg.step_delay:
             time.sleep(cfg.step_delay)
 
@@ -156,7 +185,8 @@ def execute(cfg: RunConfig) -> dict:
             break
 
     journal.append("terminal", {"status": status, "reason": reason, "steps": steps,
-                                "cost_usd": round(cost, 4)})
+                                "cost_usd": round(cost, 6),
+                                "cost_basis": "reported usage x BANTAY_PRICE_PER_1K_USD"})
     printer.done(status, reason, run_dir)
     return {"run_id": run_id, "run_dir": run_dir, "status": status, "reason": reason,
             "steps": steps, "exit": EXIT.get(status, 3)}
@@ -167,7 +197,6 @@ def _dispatch_with_kill(ctx, policy, call):
 
     Returns the result, or None if the kill flag fired while the call was running.
     """
-    import threading
     box: dict = {}
 
     def work():
@@ -181,6 +210,10 @@ def _dispatch_with_kill(ctx, policy, call):
     worker.start()
     while worker.is_alive():
         if policy.kill_flag():
+            # Cooperative cancellation: the worker keeps running (Python cannot
+            # kill a thread) but every writer checks this event at commit time.
+            if getattr(ctx, "cancel", None) is not None:
+                ctx.cancel.set()
             return None
         worker.join(0.05)
     return box.get("result")
@@ -232,3 +265,49 @@ def _messages(history: list[dict]) -> list[dict]:
 
 def replay_run(run_dir: str) -> dict:
     return replay(os.path.join(run_dir, "journal.jsonl"))
+
+
+def resume(run_dir: str, data_dir: str, approve: bool = False,
+           now: datetime | None = None) -> dict:
+    """Resolve the approval gate of a suspended run.
+
+    ``approve=True`` dispatches the pending call (the outbox channel) and
+    journals the decision plus its result; ``approve=False`` cancels it.  Either
+    way the journal is extended, never rewritten, and the chain is verified
+    before anything is appended.
+    """
+    from .journal import Journal, verify
+
+    journal_path = os.path.join(run_dir, "journal.jsonl")
+    if not os.path.exists(journal_path):
+        raise FileNotFoundError(journal_path)
+    chain = verify(journal_path, require_terminal=True)
+    if not chain["ok"]:
+        raise RuntimeError("refusing to resume an unverified journal: %s" % chain["reason"])
+    state = replay(journal_path)
+    if state["status"] != "needs_human" or not state.get("pending_call"):
+        return {"status": state["status"], "reason": "nothing awaits approval",
+                "run_id": state.get("run_id"), "approved": False}
+    run_id = state.get("run_id") or os.path.basename(run_dir)
+    call = state["pending_call"]
+    journal = Journal(journal_path, run_id)
+    policy = Policy(tools.RISKS, run_dir)
+    clock = (now or datetime.now(timezone.utc)).replace(microsecond=0)
+    ctx = tools.Context(run_id=run_id, run_dir=run_dir, data_dir=data_dir,
+                        now=clock, policy=policy, approved=approve)
+    journal.append("approval", {"call": call, "approved": bool(approve),
+                                "by": "operator", "channel": "sandbox-outbox"})
+    if not approve:
+        journal.append("terminal", {"status": "cancelled", "reason": "approval declined",
+                                    "steps": state["steps"], "cost_usd": state["cost_usd"]})
+        return {"status": "cancelled", "reason": "approval declined", "run_id": run_id,
+                "approved": False}
+    result = tools.dispatch(ctx, call.get("name", ""), call.get("arguments") or {})
+    journal.append("step_result" if result.get("ok") else "step_error",
+                   {"call": call, "result": result, "cost_usd": 0.0})
+    status = "done" if result.get("ok") else "failed"
+    journal.append("terminal", {"status": status, "reason": "approved and dispatched",
+                                "steps": state["steps"] + 1,
+                                "cost_usd": state["cost_usd"]})
+    return {"status": status, "reason": "approved and dispatched",
+            "run_id": run_id, "approved": True, "result": result}

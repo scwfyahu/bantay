@@ -14,3 +14,4 @@ node_modules/
 .media/
 
 runs/
+data/search.db

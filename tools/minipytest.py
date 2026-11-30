@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import contextlib
 import importlib.util
+import inspect
 import io
 import os
 import re
@@ -166,6 +167,15 @@ def run(tests_dir: str, verbose: bool = False) -> int:
                     if verbose:
                         print("SKIP  %s::%s (%s)" % (name, attr, skip[1]))
                     continue
+                if inspect.iscoroutinefunction(fn) or inspect.isgeneratorfunction(fn):
+                    # A test this runner cannot execute must not be counted as a pass.
+                    failed += 1
+                    failures.append((name, attr,
+                                     "%s is a %s; this runner executes neither"
+                                     % (attr, "coroutine" if inspect.iscoroutinefunction(fn)
+                                        else "generator")))
+                    print("FAIL  %s::%s (not executable here)" % (name, attr))
+                    continue
                 mp = MonkeyPatch()
                 try:
                     with contextlib.redirect_stdout(io.StringIO()):
@@ -175,10 +185,12 @@ def run(tests_dir: str, verbose: bool = False) -> int:
                         print("ok    %s::%s" % (name, attr))
                 except _Skipped:
                     skipped += 1
-                except Exception:
+                except BaseException as exc:  # incl. SystemExit: a test cannot exit the runner
                     failed += 1
                     failures.append((name, attr, traceback.format_exc()))
                     print("FAIL  %s::%s" % (name, attr))
+                    if isinstance(exc, KeyboardInterrupt):
+                        raise
                 finally:
                     mp.undo()
     finally:

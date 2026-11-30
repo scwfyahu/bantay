@@ -69,8 +69,15 @@ _FILTER_JS = """
 """
 
 
+_BIDI = dict.fromkeys([0x202A, 0x202B, 0x202C, 0x202D, 0x202E, 0x2066, 0x2067,
+                       0x2068, 0x2069, 0x200E, 0x200F, 0x061C, 0x00AD])
+
+
 def _esc(value: Any) -> str:
-    return html.escape("" if value is None else str(value), quote=True)
+    text = "" if value is None else str(value)
+    # Bidi overrides are not HTML injection but they can reorder what a judge
+    # reads; strip them before escaping.
+    return html.escape(text.translate(_BIDI), quote=True)
 
 
 def _canonical(event: dict) -> str:
@@ -256,7 +263,13 @@ def render(journal_path: str, out_path: str, title: str = "Bantay run") -> str:
     a visible warning and skip that line; they never raise.
     """
     events, warnings = _read_events(journal_path)
-    chain_ok, first_bad, chain_reason = _verify_chain(events)
+    # One verification implementation, shared with the CLI: it knows about
+    # keyed chains and truncated tails, which this file's local copy did not.
+    from .journal import verify as verify_journal
+    truth = verify_journal(journal_path, require_terminal=False)
+    chain_ok = bool(truth["ok"])
+    first_bad = truth.get("first_bad")
+    chain_reason = "" if chain_ok else str(truth.get("reason") or "")
 
     if warnings and chain_ok:
         chain_ok = False

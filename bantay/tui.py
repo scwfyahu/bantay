@@ -34,7 +34,8 @@ class Printer:
         else:
             print(text, flush=True)
 
-    def step(self, seq: int, name: str, args: dict, result: dict) -> None:
+    def step(self, seq: int, name: str, args: dict, result: dict,
+             cost: float = 0.0) -> None:
         if self.quiet:
             return
         elapsed = time.time() - self.t0
@@ -52,8 +53,8 @@ class Printer:
                                             "dropped", "message", "distance_km", "patient_id")}
                     if interesting:
                         extra = _short(interesting, 110)
-        self._line("%5.1fs %3d %s %-18s %-38s %s" % (
-            elapsed, seq, mark, name, _short(args, 38), extra))
+        self._line("%5.1fs %3d %s %-18s %-34s %-34s $%.4f" % (
+            elapsed, seq, mark, name, _short(args, 34), extra, cost))
 
     def note(self, text: str) -> None:
         self._line(text)

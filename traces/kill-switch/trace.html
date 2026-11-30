@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bantay run-20261130T095322-437bdb</title>
+<title>Bantay kill-switch</title>
 <style>
 :root{color-scheme:dark}
 *{box-sizing:border-box}
@@ -39,28 +39,30 @@ input[type=search]{background:#0d1014;border:1px solid #27313d;color:#dde3ea;
 </style>
 </head>
 <body>
-<h1>Bantay run-20261130T095322-437bdb</h1>
-<p class="sub">run <strong>run-20261130T095322-437bdb</strong></p>
+<h1>Bantay kill-switch</h1>
+<p class="sub">run <strong>run-20261130T131120-168a61</strong></p>
 
 <div class="panel kv">
-  <div>Run id</div><div>run-20261130T095322-437bdb</div>
+  <div>Run id</div><div>run-20261130T131120-168a61</div>
   <div>Terminal status</div><div><span class="bad">cancelled</span></div>
   <div>Reason</div><div>kill switch (pending tool call cancelled)</div>
   <div>Steps</div><div>2</div>
   <div>Cost</div><div>$0.0000</div>
-  <div>Events</div><div>5</div>
+  <div>Events</div><div>7</div>
 </div>
 
 
 
 <h2>Hash chain</h2>
 <div class="panel">
-  <div><span class="ok">chain OK (5 events)</span></div>
-  <div style="margin-top:10px"><div class="ev-hash">0 run_start 99d8a9f010b678095ab3…</div>
-<div class="ev-hash">1 step_proposed 9cf1d842671bdb67e509…</div>
-<div class="ev-hash">2 step_result adb02f6469b40a4acc9e…</div>
-<div class="ev-hash">3 step_proposed 0d00b462a0f4e734d0e9…</div>
-<div class="ev-hash">4 terminal 516a12f59b74e390ed64…</div></div>
+  <div><span class="ok">chain OK (7 events)</span></div>
+  <div style="margin-top:10px"><div class="ev-hash">0 run_start 16fea4ad8198ce664492…</div>
+<div class="ev-hash">1 decision f01641c6663b43d15e23…</div>
+<div class="ev-hash">2 step_proposed 45eb71b3ab28a18d3417…</div>
+<div class="ev-hash">3 step_result c2cbce0449810ba2cfa0…</div>
+<div class="ev-hash">4 decision aadbb50f6e7ac5e6efad…</div>
+<div class="ev-hash">5 step_proposed f45d9264c015660940b5…</div>
+<div class="ev-hash">6 terminal 2ee1c92d62e91b1d30ae…</div></div>
 </div>
 
 <h2>Timeline</h2>
@@ -68,23 +70,26 @@ input[type=search]{background:#0d1014;border:1px solid #27313d;color:#dde3ea;
 <table id="timeline">
 <thead><tr><th>seq</th><th>time</th><th>type</th><th>tool</th><th>args</th><th>result / error</th></tr></thead>
 <tbody>
-<tr><td class="num">0</td><td>2026-11-30T09:53:22.751Z</td><td class="">run_start</td><td></td><td class="args"><code></code></td><td>tomorrow</td></tr>
-<tr><td class="num">1</td><td>2026-11-30T09:53:22.751Z</td><td class="">step_proposed</td><td>list_appointments</td><td class="args"><code>{&quot;window_hours&quot;: 24}</code></td><td></td></tr>
-<tr><td class="num">2</td><td>2026-11-30T09:53:23.659Z</td><td class="">step_result</td><td>list_appointments</td><td class="args"><code>{&quot;window_hours&quot;: 24}</code></td><td>{&quot;data&quot;: {&quot;appointments&quot;: [{&quot;clinic&quot;: &quot;Nephrology&quot;, &quot;patient_id&quot;: &quot;P001&quot;, &quot;when&quot;: &quot;2026-12-01T09:00:00+08:00&quot;}, {&quot;clinic&quot;: &quot;Internal Medicine&quot;, &quot;patient_id&quot;: &quot;P002&quot;, &quot;when&quot;: &quot;2026-12-01T08:00:00+08:00…</td></tr>
-<tr><td class="num">3</td><td>2026-11-30T09:53:23.959Z</td><td class="">step_proposed</td><td>get_patient_record</td><td class="args"><code>{&quot;patient_id&quot;: &quot;P001&quot;}</code></td><td></td></tr>
-<tr><td class="num">4</td><td>2026-11-30T09:53:24.411Z</td><td class="">terminal</td><td></td><td class="args"><code></code></td><td>kill switch (pending tool call cancelled)</td></tr>
+<tr><td class="num">0</td><td>2026-11-30T13:11:20.874Z</td><td class="">run_start</td><td></td><td class="args"><code></code></td><td>tomorrow</td></tr>
+<tr><td class="num">1</td><td>2026-11-30T13:11:20.874Z</td><td class="">decision</td><td>list_appointments</td><td class="args"><code></code></td><td></td></tr>
+<tr><td class="num">2</td><td>2026-11-30T13:11:20.874Z</td><td class="">step_proposed</td><td>list_appointments</td><td class="args"><code>{&quot;window_hours&quot;: 24}</code></td><td></td></tr>
+<tr><td class="num">3</td><td>2026-11-30T13:11:22.386Z</td><td class="">step_result</td><td>list_appointments</td><td class="args"><code>{&quot;window_hours&quot;: 24}</code></td><td>{&quot;data&quot;: {&quot;appointments&quot;: [{&quot;clinic&quot;: &quot;Nephrology&quot;, &quot;patient_id&quot;: &quot;P001&quot;, &quot;when&quot;: &quot;2026-12-01T09:00:00+08:00&quot;}, {&quot;clinic&quot;: &quot;Internal Medicine&quot;, &quot;patient_id&quot;: &quot;P002&quot;, &quot;when&quot;: &quot;2026-12-01T08:00:00+08:00…</td></tr>
+<tr><td class="num">4</td><td>2026-11-30T13:11:22.687Z</td><td class="">decision</td><td>get_patient_record</td><td class="args"><code></code></td><td></td></tr>
+<tr><td class="num">5</td><td>2026-11-30T13:11:22.687Z</td><td class="">step_proposed</td><td>get_patient_record</td><td class="args"><code>{&quot;patient_id&quot;: &quot;P001&quot;}</code></td><td></td></tr>
+<tr><td class="num">6</td><td>2026-11-30T13:11:23.139Z</td><td class="">terminal</td><td></td><td class="args"><code></code></td><td>kill switch (pending tool call cancelled)</td></tr>
 </tbody>
 </table>
 
 <h2>Steps</h2>
 <details><summary>seq 0 — run_start</summary><pre>{
+  &quot;alg&quot;: &quot;sha256&quot;,
   &quot;data&quot;: {
     &quot;budgets&quot;: {
       &quot;max_cost_usd&quot;: 1.0,
       &quot;max_steps&quot;: 120,
       &quot;wall_clock_s&quot;: 600
     },
-    &quot;data_dir&quot;: &quot;/DATA/AppData/dsh-raw/home/Projects/bantay/data&quot;,
+    &quot;data_dir&quot;: &quot;data&quot;,
     &quot;dry_run&quot;: false,
     &quot;mode&quot;: &quot;mock&quot;,
     &quot;panel&quot;: &quot;tomorrow&quot;,
@@ -102,14 +107,34 @@ input[type=search]{background:#0d1014;border:1px solid #27313d;color:#dde3ea;
       &quot;search_records&quot;: &quot;read&quot;
     }
   },
-  &quot;hash&quot;: &quot;99d8a9f010b678095ab356cdb156085dedbfd9958169cd35becd87deecc7e699&quot;,
+  &quot;hash&quot;: &quot;16fea4ad8198ce664492503f36e75749674492018f07b3d47ebea5f12095f0bd&quot;,
   &quot;prev_hash&quot;: &quot;0000000000000000000000000000000000000000000000000000000000000000&quot;,
-  &quot;run_id&quot;: &quot;run-20261130T095322-437bdb&quot;,
+  &quot;run_id&quot;: &quot;run-20261130T131120-168a61&quot;,
   &quot;seq&quot;: 0,
-  &quot;ts&quot;: &quot;2026-11-30T09:53:22.751Z&quot;,
+  &quot;ts&quot;: &quot;2026-11-30T13:11:20.874Z&quot;,
   &quot;type&quot;: &quot;run_start&quot;
 }</pre></details>
-<details><summary>seq 1 — step_proposed — list_appointments</summary><pre>{
+<details><summary>seq 1 — decision — list_appointments</summary><pre>{
+  &quot;alg&quot;: &quot;sha256&quot;,
+  &quot;data&quot;: {
+    &quot;arguments&quot;: {
+      &quot;window_hours&quot;: 24
+    },
+    &quot;decision&quot;: &quot;allow&quot;,
+    &quot;reason&quot;: &quot;read&quot;,
+    &quot;risk&quot;: &quot;read&quot;,
+    &quot;step&quot;: 1,
+    &quot;tool&quot;: &quot;list_appointments&quot;
+  },
+  &quot;hash&quot;: &quot;f01641c6663b43d15e236c3750c059bf50e3917a411b8cee1745e288dea5d67d&quot;,
+  &quot;prev_hash&quot;: &quot;16fea4ad8198ce664492503f36e75749674492018f07b3d47ebea5f12095f0bd&quot;,
+  &quot;run_id&quot;: &quot;run-20261130T131120-168a61&quot;,
+  &quot;seq&quot;: 1,
+  &quot;ts&quot;: &quot;2026-11-30T13:11:20.874Z&quot;,
+  &quot;type&quot;: &quot;decision&quot;
+}</pre></details>
+<details><summary>seq 2 — step_proposed — list_appointments</summary><pre>{
+  &quot;alg&quot;: &quot;sha256&quot;,
   &quot;data&quot;: {
     &quot;call&quot;: {
       &quot;arguments&quot;: {
@@ -117,16 +142,18 @@ input[type=search]{background:#0d1014;border:1px solid #27313d;color:#dde3ea;
       },
       &quot;name&quot;: &quot;list_appointments&quot;
     },
-    &quot;idempotency_key&quot;: &quot;1eb40b249ccc28b0&quot;
+    &quot;cost_usd&quot;: 0.0,
+    &quot;idempotency_key&quot;: &quot;04ad719f715c87b7&quot;
   },
-  &quot;hash&quot;: &quot;9cf1d842671bdb67e50963403ae61c13c3906dc0be296b16dbf608b8a92844ee&quot;,
-  &quot;prev_hash&quot;: &quot;99d8a9f010b678095ab356cdb156085dedbfd9958169cd35becd87deecc7e699&quot;,
-  &quot;run_id&quot;: &quot;run-20261130T095322-437bdb&quot;,
-  &quot;seq&quot;: 1,
-  &quot;ts&quot;: &quot;2026-11-30T09:53:22.751Z&quot;,
+  &quot;hash&quot;: &quot;45eb71b3ab28a18d3417c19742ba00e77d9372e19ef925ab735c6ff8375c6cbd&quot;,
+  &quot;prev_hash&quot;: &quot;f01641c6663b43d15e236c3750c059bf50e3917a411b8cee1745e288dea5d67d&quot;,
+  &quot;run_id&quot;: &quot;run-20261130T131120-168a61&quot;,
+  &quot;seq&quot;: 2,
+  &quot;ts&quot;: &quot;2026-11-30T13:11:20.874Z&quot;,
   &quot;type&quot;: &quot;step_proposed&quot;
 }</pre></details>
-<details><summary>seq 2 — step_result — list_appointments</summary><pre>{
+<details><summary>seq 3 — step_result — list_appointments</summary><pre>{
+  &quot;alg&quot;: &quot;sha256&quot;,
   &quot;data&quot;: {
     &quot;call&quot;: {
       &quot;arguments&quot;: {
@@ -174,19 +201,41 @@ input[type=search]{background:#0d1014;border:1px solid #27313d;color:#dde3ea;
             &quot;when&quot;: &quot;2026-12-01T05:30:00+08:00&quot;
           }
         ],
-        &quot;count&quot;: 7
+        &quot;count&quot;: 7,
+        &quot;panel_scanned&quot;: 40,
+        &quot;skipped&quot;: []
       },
       &quot;ok&quot;: true
     }
   },
-  &quot;hash&quot;: &quot;adb02f6469b40a4acc9e396a456c7e8ff3a1189b71631a1688ae89847e4843fb&quot;,
-  &quot;prev_hash&quot;: &quot;9cf1d842671bdb67e50963403ae61c13c3906dc0be296b16dbf608b8a92844ee&quot;,
-  &quot;run_id&quot;: &quot;run-20261130T095322-437bdb&quot;,
-  &quot;seq&quot;: 2,
-  &quot;ts&quot;: &quot;2026-11-30T09:53:23.659Z&quot;,
+  &quot;hash&quot;: &quot;c2cbce0449810ba2cfa07766d25ed6bc2b649704f946cdf0e185d5460e5fdcab&quot;,
+  &quot;prev_hash&quot;: &quot;45eb71b3ab28a18d3417c19742ba00e77d9372e19ef925ab735c6ff8375c6cbd&quot;,
+  &quot;run_id&quot;: &quot;run-20261130T131120-168a61&quot;,
+  &quot;seq&quot;: 3,
+  &quot;ts&quot;: &quot;2026-11-30T13:11:22.386Z&quot;,
   &quot;type&quot;: &quot;step_result&quot;
 }</pre></details>
-<details><summary>seq 3 — step_proposed — get_patient_record</summary><pre>{
+<details><summary>seq 4 — decision — get_patient_record</summary><pre>{
+  &quot;alg&quot;: &quot;sha256&quot;,
+  &quot;data&quot;: {
+    &quot;arguments&quot;: {
+      &quot;patient_id&quot;: &quot;P001&quot;
+    },
+    &quot;decision&quot;: &quot;allow&quot;,
+    &quot;reason&quot;: &quot;read&quot;,
+    &quot;risk&quot;: &quot;read&quot;,
+    &quot;step&quot;: 2,
+    &quot;tool&quot;: &quot;get_patient_record&quot;
+  },
+  &quot;hash&quot;: &quot;aadbb50f6e7ac5e6efad34f95a1f4f79811ca568fd37796b5764392ff5944dd8&quot;,
+  &quot;prev_hash&quot;: &quot;c2cbce0449810ba2cfa07766d25ed6bc2b649704f946cdf0e185d5460e5fdcab&quot;,
+  &quot;run_id&quot;: &quot;run-20261130T131120-168a61&quot;,
+  &quot;seq&quot;: 4,
+  &quot;ts&quot;: &quot;2026-11-30T13:11:22.687Z&quot;,
+  &quot;type&quot;: &quot;decision&quot;
+}</pre></details>
+<details><summary>seq 5 — step_proposed — get_patient_record</summary><pre>{
+  &quot;alg&quot;: &quot;sha256&quot;,
   &quot;data&quot;: {
     &quot;call&quot;: {
       &quot;arguments&quot;: {
@@ -194,27 +243,30 @@ input[type=search]{background:#0d1014;border:1px solid #27313d;color:#dde3ea;
       },
       &quot;name&quot;: &quot;get_patient_record&quot;
     },
-    &quot;idempotency_key&quot;: &quot;8383c1e719de29b5&quot;
+    &quot;cost_usd&quot;: 0.0,
+    &quot;idempotency_key&quot;: &quot;d3c2c5b8fa4f7e85&quot;
   },
-  &quot;hash&quot;: &quot;0d00b462a0f4e734d0e986edfc9b56a5cdbfbd6e69b93f6cf27b0e197b3fe128&quot;,
-  &quot;prev_hash&quot;: &quot;adb02f6469b40a4acc9e396a456c7e8ff3a1189b71631a1688ae89847e4843fb&quot;,
-  &quot;run_id&quot;: &quot;run-20261130T095322-437bdb&quot;,
-  &quot;seq&quot;: 3,
-  &quot;ts&quot;: &quot;2026-11-30T09:53:23.959Z&quot;,
+  &quot;hash&quot;: &quot;f45d9264c015660940b53ef07cb9c56372714b7360b48d2c1116bbb6228c76eb&quot;,
+  &quot;prev_hash&quot;: &quot;aadbb50f6e7ac5e6efad34f95a1f4f79811ca568fd37796b5764392ff5944dd8&quot;,
+  &quot;run_id&quot;: &quot;run-20261130T131120-168a61&quot;,
+  &quot;seq&quot;: 5,
+  &quot;ts&quot;: &quot;2026-11-30T13:11:22.687Z&quot;,
   &quot;type&quot;: &quot;step_proposed&quot;
 }</pre></details>
-<details><summary>seq 4 — terminal</summary><pre>{
+<details><summary>seq 6 — terminal</summary><pre>{
+  &quot;alg&quot;: &quot;sha256&quot;,
   &quot;data&quot;: {
+    &quot;cost_basis&quot;: &quot;reported usage x BANTAY_PRICE_PER_1K_USD&quot;,
     &quot;cost_usd&quot;: 0.0,
     &quot;reason&quot;: &quot;kill switch (pending tool call cancelled)&quot;,
     &quot;status&quot;: &quot;cancelled&quot;,
     &quot;steps&quot;: 2
   },
-  &quot;hash&quot;: &quot;516a12f59b74e390ed646f0298ad7cf9204382d9369116aa217239199e6fddbf&quot;,
-  &quot;prev_hash&quot;: &quot;0d00b462a0f4e734d0e986edfc9b56a5cdbfbd6e69b93f6cf27b0e197b3fe128&quot;,
-  &quot;run_id&quot;: &quot;run-20261130T095322-437bdb&quot;,
-  &quot;seq&quot;: 4,
-  &quot;ts&quot;: &quot;2026-11-30T09:53:24.411Z&quot;,
+  &quot;hash&quot;: &quot;2ee1c92d62e91b1d30aefb03b5c1e5eebaf34ab59a41f40fe331cb6d25fe8147&quot;,
+  &quot;prev_hash&quot;: &quot;f45d9264c015660940b53ef07cb9c56372714b7360b48d2c1116bbb6228c76eb&quot;,
+  &quot;run_id&quot;: &quot;run-20261130T131120-168a61&quot;,
+  &quot;seq&quot;: 6,
+  &quot;ts&quot;: &quot;2026-11-30T13:11:23.139Z&quot;,
   &quot;type&quot;: &quot;terminal&quot;
 }</pre></details>
 

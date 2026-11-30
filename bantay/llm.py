@@ -12,7 +12,71 @@ import time
 import urllib.error
 import urllib.request
 
-MAX_REPAIRS = 2
+MAX_REPAIRS = 2          # HTTP retries after the first attempt
+RETRY_STATUS = {408, 409, 429, 500, 502, 503, 504}
+BACKOFF_S = 0.5
+
+
+def parse_arguments(raw: object) -> tuple[dict, str | None]:
+    """Parse a model's tool arguments, repairing the two common failures.
+
+    Returns ``(args, problem)``.  ``problem`` is a short human-readable note when
+    a repair was needed, which the loop journals so the trace shows it.
+    """
+    if isinstance(raw, dict):
+        return raw, None
+    if not isinstance(raw, str):
+        return {}, "arguments were not a string or object"
+    text = raw.strip()
+    if not text:
+        return {}, "empty arguments"
+    try:
+        value = json.loads(text)
+        return (value if isinstance(value, dict) else {}), (
+            None if isinstance(value, dict) else "arguments were not an object")
+    except json.JSONDecodeError:
+        pass
+    # 1. fenced code block, 2. trailing commentary, 3. single quotes
+    fenced = text
+    if fenced.startswith("```"):
+        fenced = fenced.strip("`")
+        if fenced.lower().startswith("json"):
+            fenced = fenced[4:]
+    start = fenced.find("{")
+    end = fenced.rfind("}")
+    if start != -1 and end > start:
+        candidate = fenced[start:end + 1]
+        for attempt in (candidate, candidate.replace("'", '"')):
+            try:
+                value = json.loads(attempt)
+                if isinstance(value, dict):
+                    return value, "repaired malformed JSON arguments"
+            except json.JSONDecodeError:
+                continue
+    return {}, "unparseable arguments"
+
+
+def _cost_usd(usage: dict | None) -> float:
+    """Approximate spend for one call, from an explicitly configured price.
+
+    Nothing is guessed: with no ``BANTAY_PRICE_PER_1K_USD`` the cost is 0.0 and
+    the number is labelled an estimate in the journal.
+    """
+    if not isinstance(usage, dict):
+        return 0.0
+    try:
+        per_1k = float(os.environ.get("BANTAY_PRICE_PER_1K_USD", "0") or 0)
+    except ValueError:
+        per_1k = 0.0
+    tokens = 0
+    for key in ("prompt_tokens", "completion_tokens", "total_tokens"):
+        try:
+            tokens += int(usage.get(key) or 0)
+        except (TypeError, ValueError):
+            pass
+    if usage.get("total_tokens") and not (usage.get("prompt_tokens") or usage.get("completion_tokens")):
+        tokens = int(usage["total_tokens"])
+    return round(tokens / 1000.0 * per_1k, 6)
 
 
 # --------------------------------------------------------------------------
@@ -123,9 +187,10 @@ class MockPlanner:
             if not self._patient_done(history, pid, "draft_brief"):
                 bundle = self._result(history, "get_patient_record", pid) or {}
                 claims = claims_from(bundle, findings)
-                if claims:
-                    return {"name": "draft_brief",
-                            "arguments": {"patient_id": pid, "claims": claims}}
+                # A booked patient always gets a brief, even when the record is
+                # empty: silence would look like "nothing to report".
+                return {"name": "draft_brief",
+                        "arguments": {"patient_id": pid, "claims": claims}}
 
         if self._critical and "notify_patient" not in done:
             return {"name": "notify_patient", "arguments": {
@@ -164,6 +229,14 @@ class MockPlanner:
 # --------------------------------------------------------------------------
 # live adapter
 # --------------------------------------------------------------------------
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """Refuse every redirect: the allowlist was checked against the original URL."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise urllib.error.HTTPError(
+            req.full_url, code, "redirect refused: %s" % newurl, headers, fp)
+
+
 class LiveLLM:
     name = "live"
 
@@ -178,30 +251,63 @@ class LiveLLM:
             def post(self_, url, payload):
                 if not policy.host_allowed(url):
                     raise PermissionError("egress host not allowed: %s" % url)
-                req = urllib.request.Request(
-                    url,
-                    data=json.dumps(payload).encode("utf-8"),
-                    headers={"Content-Type": "application/json",
-                             "Authorization": "Bearer " + self.api_key},
-                    method="POST")
-                with urllib.request.urlopen(req, timeout=self.timeout) as resp:
-                    return json.loads(resp.read().decode("utf-8"))
+                body = json.dumps(payload).encode("utf-8")
+                last: Exception | None = None
+                for attempt in range(MAX_REPAIRS + 1):
+                    req = urllib.request.Request(
+                        url, data=body,
+                        headers={"Content-Type": "application/json",
+                                 "Authorization": "Bearer " + self.api_key},
+                        method="POST")
+                    try:
+                        # Redirects are not followed: a 302 would carry the
+                        # Authorization header to a host the allowlist never saw.
+                        opener = urllib.request.build_opener(_NoRedirect())
+                        with opener.open(req, timeout=self.timeout) as resp:
+                            return json.loads(resp.read().decode("utf-8"))
+                    except urllib.error.HTTPError as exc:
+                        last = exc
+                        if exc.code in RETRY_STATUS and attempt < MAX_REPAIRS:
+                            time.sleep(BACKOFF_S * (2 ** attempt))
+                            continue
+                        raise
+                    except (urllib.error.URLError, TimeoutError, ConnectionError) as exc:
+                        last = exc
+                        if attempt < MAX_REPAIRS:
+                            time.sleep(BACKOFF_S * (2 ** attempt))
+                            continue
+                        raise
+                raise last if last else RuntimeError("no attempt made")
         return _Client()
 
     def next_call(self, messages: list[dict], tools: list[dict], policy) -> dict:
         payload = {"model": self.model, "messages": messages, "tools": tools,
                    "tool_choice": "auto", "temperature": 0}
         data = self._client(policy).post(self.base_url + "/chat/completions", payload)
-        msg = (data.get("choices") or [{}])[0].get("message") or {}
+        choice = (data.get("choices") or [{}])[0] if isinstance(data, dict) else {}
+        if not isinstance(choice, dict):
+            choice = {}
+        msg = choice.get("message") or {}
+        if not isinstance(msg, dict):
+            msg = {}
         calls = msg.get("tool_calls") or []
+        usage = data.get("usage") if isinstance(data, dict) else None
+        cost = _cost_usd(usage)
         if not calls:
-            return {"final": msg.get("content") or ""}
-        fn = calls[0].get("function") or {}
-        try:
-            args = json.loads(fn.get("arguments") or "{}")
-        except json.JSONDecodeError:
-            args = {"__raw__": fn.get("arguments")}
-        return {"name": fn.get("name") or "", "arguments": args}
+            content = msg.get("content")
+            if not isinstance(content, str) or not content.strip():
+                raise ValueError("model returned neither a tool call nor text")
+            return {"final": content, "cost_usd": cost, "usage": usage}
+        if not isinstance(calls, list):
+            calls = []
+        fn = (calls[0] or {}).get("function") or {}
+        args, repair = parse_arguments(fn.get("arguments"))
+        call = {"name": fn.get("name") or "", "arguments": args,
+                "cost_usd": cost, "usage": usage,
+                "dropped_calls": max(0, len(calls) - 1)}
+        if repair:
+            call["repair"] = repair
+        return call
 
 
 def select(policy_hosts: list[str]):

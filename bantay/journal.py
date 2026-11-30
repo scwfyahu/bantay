@@ -1,55 +1,114 @@
 """Append-only, hash-chained run journal.
 
-One JSON object per line. Every event carries `prev_hash` and its own `hash`,
-so a tampered or truncated file is detectable without a database.
+One JSON object per line.  Every event carries ``prev_hash`` and its own
+``hash``, so a corrupt file, a dropped tail or a naive edit is detectable
+without a database.  A ``journal.head`` sidecar records the last ``{seq, hash}``
+after every append, which is what makes a *clean* truncation visible.
+
+Threat model, stated honestly
+-----------------------------
+With no key the chain is SHA-256 over each event: it detects corruption and
+edits that do not recompute hashes.  It does **not** stop someone who can write
+the file from re-sealing the whole history, because the algorithm and the
+genesis value are public.
+
+Set ``BANTAY_JOURNAL_KEY`` (any passphrase) and the chain becomes HMAC-SHA256.
+Re-sealing then requires the key, so a keyed journal is forge-resistant to an
+editor who only has the file.  ``verify`` refuses to certify a keyed journal
+unless the same key is supplied.  The key belongs in ``.env``, never in the
+repo.
 """
 from __future__ import annotations
 
 import hashlib
+import hmac
 import json
 import os
+import threading
 import time
 import uuid
 from typing import Any
 
 GENESIS = "0" * 64
+_BODY_KEYS = ("seq", "ts", "type", "run_id", "data", "prev_hash")
+_ALG_PLAIN = "sha256"
+_ALG_KEYED = "hmac-sha256"
+
+
+class JournalError(RuntimeError):
+    """Raised when an existing journal fails verification before an append."""
+
+
+def _key(explicit: str | None = None) -> str | None:
+    if explicit is not None:
+        return explicit.strip() or None
+    value = os.environ.get("BANTAY_JOURNAL_KEY", "").strip()
+    return value or None
 
 
 def canonical(obj: Any) -> str:
     return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
 
 
-def _hash(event: dict) -> str:
-    body = {k: event[k] for k in ("seq", "ts", "type", "run_id", "data", "prev_hash")}
-    return hashlib.sha256(canonical(body).encode("utf-8")).hexdigest()
+def _hash(event: dict, key: str | None) -> str:
+    body = {k: event[k] for k in _BODY_KEYS if k in event}
+    payload = canonical(body).encode("utf-8")
+    if key:
+        return hmac.new(key.encode("utf-8"), payload, hashlib.sha256).hexdigest()
+    return hashlib.sha256(payload).hexdigest()
 
 
-def new_run_id() -> str:
-    return "run-" + time.strftime("%Y%m%dT%H%M%S", time.gmtime()) + "-" + uuid.uuid4().hex[:6]
+def new_run_id(clock=None) -> str:
+    """A run id that follows the pinned clock when one is supplied."""
+    if clock is not None:
+        stamp = clock.strftime("%Y%m%dT%H%M%S")
+    else:
+        stamp = time.strftime("%Y%m%dT%H%M%S", time.gmtime())
+    return "run-" + stamp + "-" + uuid.uuid4().hex[:6]
 
 
 def now_iso() -> str:
     return time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime()) + ".%03dZ" % (int(time.time() * 1000) % 1000)
 
 
+def head_path(path: str) -> str:
+    return path + ".head"
+
+
+def _write_head(path: str, seq: int, digest: str) -> None:
+    tmp = head_path(path) + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        fh.write(canonical({"seq": seq, "hash": digest}) + "\n")
+        fh.flush()
+        os.fsync(fh.fileno())
+    os.replace(tmp, head_path(path))
+
+
 class Journal:
-    def __init__(self, path: str, run_id: str):
+    """Append-only writer.  Refuses to append to a journal that fails verify."""
+
+    def __init__(self, path: str, run_id: str, key: str | None = None):
         self.path = path
         self.run_id = run_id
+        self.key = _key(key)
         self._seq = 0
         self._last_hash = GENESIS
+        self._lock = threading.Lock()
         os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
-        if os.path.exists(path):
-            with open(path, "r", encoding="utf-8") as fh:
-                for line in fh:
-                    line = line.strip()
-                    if not line:
-                        continue
-                    ev = json.loads(line)
-                    self._seq = ev["seq"] + 1
-                    self._last_hash = ev["hash"]
+        if os.path.exists(path) and os.path.getsize(path) > 0:
+            state = verify(path, key=self.key)
+            if not state["ok"]:
+                raise JournalError(
+                    "refusing to append to a journal that fails verification: "
+                    "%s at event %s" % (state["reason"], state["first_bad"]))
+            self._seq = state["n"]
+            self._last_hash = state["last_hash"]
 
     def append(self, type_: str, data: dict | None = None) -> dict:
+        with self._lock:
+            return self._append_locked(type_, data)
+
+    def _append_locked(self, type_: str, data: dict | None = None) -> dict:
         event = {
             "seq": self._seq,
             "ts": now_iso(),
@@ -57,24 +116,31 @@ class Journal:
             "run_id": self.run_id,
             "data": data or {},
             "prev_hash": self._last_hash,
+            "alg": _ALG_KEYED if self.key else _ALG_PLAIN,
         }
-        event["hash"] = _hash(event)
+        event["hash"] = _hash(event, self.key)
+        line = canonical(event) + "\n"
         with open(self.path, "a", encoding="utf-8") as fh:
-            fh.write(canonical(event) + "\n")
+            fh.write(line)
             fh.flush()
             os.fsync(fh.fileno())
         self._seq += 1
         self._last_hash = event["hash"]
+        _write_head(self.path, event["seq"], event["hash"])
         return event
 
     def close(self) -> None:
         pass
 
 
-def verify(path: str) -> dict:
-    """Recompute the chain. Returns {ok, n, first_bad, reason}."""
+def verify(path: str, key: str | None = None, require_terminal: bool = False) -> dict:
+    """Recompute the chain.  Returns ``{ok, n, first_bad, reason, last_hash, sealed, keyed}``."""
+    key = _key(key)
     prev = GENESIS
     n = 0
+    last_hash = GENESIS
+    sealed = False
+    keyed = False
     with open(path, "r", encoding="utf-8") as fh:
         for lineno, line in enumerate(fh, 1):
             line = line.strip()
@@ -83,16 +149,54 @@ def verify(path: str) -> dict:
             try:
                 ev = json.loads(line)
             except json.JSONDecodeError:
-                return {"ok": False, "n": n, "first_bad": lineno, "reason": "invalid json"}
+                return {"ok": False, "n": n, "first_bad": lineno, "reason": "invalid json",
+                        "last_hash": last_hash, "sealed": False, "keyed": keyed}
+            if not isinstance(ev, dict):
+                return {"ok": False, "n": n, "first_bad": lineno, "reason": "not an object",
+                        "last_hash": last_hash, "sealed": False, "keyed": keyed}
+            alg = ev.get("alg", _ALG_PLAIN)
+            if alg == _ALG_KEYED:
+                keyed = True
+                if not key:
+                    return {"ok": False, "n": n, "first_bad": lineno,
+                            "reason": "keyed journal: set BANTAY_JOURNAL_KEY to verify",
+                            "last_hash": last_hash, "sealed": False, "keyed": True}
+            elif alg != _ALG_PLAIN:
+                return {"ok": False, "n": n, "first_bad": lineno, "reason": "unknown alg %r" % alg,
+                        "last_hash": last_hash, "sealed": False, "keyed": keyed}
             if ev.get("seq") != n:
-                return {"ok": False, "n": n, "first_bad": lineno, "reason": "sequence gap"}
+                return {"ok": False, "n": n, "first_bad": lineno, "reason": "sequence gap",
+                        "last_hash": last_hash, "sealed": False, "keyed": keyed}
             if ev.get("prev_hash") != prev:
-                return {"ok": False, "n": n, "first_bad": lineno, "reason": "prev_hash mismatch"}
-            if _hash(ev) != ev.get("hash"):
-                return {"ok": False, "n": n, "first_bad": lineno, "reason": "hash mismatch"}
+                return {"ok": False, "n": n, "first_bad": lineno, "reason": "prev_hash mismatch",
+                        "last_hash": last_hash, "sealed": False, "keyed": keyed}
+            if _hash(ev, key if alg == _ALG_KEYED else None) != ev.get("hash"):
+                return {"ok": False, "n": n, "first_bad": lineno, "reason": "hash mismatch",
+                        "last_hash": last_hash, "sealed": False, "keyed": keyed}
+            if ev.get("type") == "terminal":
+                sealed = True
             prev = ev["hash"]
+            last_hash = ev["hash"]
             n += 1
-    return {"ok": True, "n": n, "first_bad": None, "reason": "chain OK"}
+
+    # A clean truncation removes whole lines and leaves a valid prefix: the head
+    # sidecar is the only thing that can say "it used to be longer".
+    hp = head_path(path)
+    if os.path.exists(hp):
+        try:
+            head = json.loads(open(hp, encoding="utf-8").read() or "{}")
+        except (OSError, json.JSONDecodeError):
+            head = {}
+        if head.get("seq") is not None and head.get("seq") >= n:
+            return {"ok": False, "n": n, "first_bad": None,
+                    "reason": "journal shorter than its recorded head (truncated)",
+                    "last_hash": last_hash, "sealed": sealed, "keyed": keyed}
+    if require_terminal and not sealed:
+        return {"ok": False, "n": n, "first_bad": None,
+                "reason": "no terminal event: the run did not finish",
+                "last_hash": last_hash, "sealed": False, "keyed": keyed}
+    return {"ok": True, "n": n, "first_bad": None, "reason": "chain OK",
+            "last_hash": last_hash, "sealed": sealed, "keyed": keyed}
 
 
 def replay(path: str) -> dict:
@@ -106,6 +210,7 @@ def replay(path: str) -> dict:
         "terminal_reason": None,
         "pending_call": None,
         "events": 0,
+        "sealed": False,
     }
     with open(path, "r", encoding="utf-8") as fh:
         for line in fh:
@@ -132,7 +237,14 @@ def replay(path: str) -> dict:
             elif typ in ("step_result", "step_error"):
                 state["pending_call"] = None
                 state["cost_usd"] += float(data.get("cost_usd") or 0.0)
+            elif typ == "suspended":
+                state["status"] = "needs_human"
+                state["terminal_reason"] = (data.get("reason") or "awaiting approval")
+                state["pending_call"] = data.get("call")
             elif typ == "terminal":
                 state["status"] = data.get("status", "failed")
                 state["terminal_reason"] = data.get("reason")
+                state["sealed"] = True
+    if not state["sealed"] and state["status"] == "running":
+        state["status"] = "unfinished"
     return state

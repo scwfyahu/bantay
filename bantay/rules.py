@@ -305,6 +305,56 @@ def critical_values(labs: dict, troponin_url: float = 14.0) -> list[dict]:
     return out
 
 
+def _unit(fact: dict) -> str:
+    return str(fact.get("unit") or "").strip().lower().replace("\u00b5", "u").replace("\u03bc", "u")
+
+
+def normalise_value(fact: dict) -> Any:
+    """Convert a fact into the unit its thresholds are written in.
+
+    The cohort stores SI (glucose mmol/L, haemoglobin g/L, creatinine umol/L).
+    A record that arrives in a conventional unit is converted here, and only
+    here, so every downstream comparison sees one unit. Unknown units pass
+    through unchanged rather than being guessed at.
+    """
+    value = fact.get("value")
+    if not isinstance(value, (int, float)):
+        return value
+    name = fact.get("name")
+    unit = _unit(fact)
+    if name == "temperature_c" and (unit in ("f", "degf", "fahrenheit", "\u00b0f")
+                                    or "fahrenheit" in unit):
+        return round((float(value) - 32.0) * 5.0 / 9.0, 2)
+    if name == "glucose" and "mg/dl" in unit:
+        return float(value) / 18.0182
+    if name in ("hemoglobin", "haemoglobin") and unit in ("g/dl", "g/dl."):
+        return float(value) * 10.0
+    return value
+
+
+def creatinine_mgdl(fact: dict) -> float:
+    """Creatinine in mg/dL, from the record's own unit where it has one."""
+    value = float(fact.get("value"))
+    unit = _unit(fact)
+    if "umol" in unit:
+        return value / 88.4
+    if "mg/dl" in unit:
+        return value
+    return value / 88.4 if value > 20 else value
+
+
+def fresh(fact: dict, now, max_age_days: float) -> bool:
+    """True only when the fact has a timestamp and is inside the window.
+
+    A missing timestamp is not "fresh": the first version skipped staleness for
+    undated facts and then scored them as current.
+    """
+    ts = _parse(fact.get("ts"))
+    if ts is None or now is None:
+        return False
+    return (now - ts).total_seconds() / 86400.0 <= max_age_days
+
+
 def staleness(facts: list[dict], now=None) -> list[dict]:
     now = now or datetime.now(timezone.utc)
     out = []
@@ -314,6 +364,9 @@ def staleness(facts: list[dict], now=None) -> list[dict]:
             continue
         ts = _parse(f.get("ts"))
         if ts is None:
+            out.append({"kind": kind, "name": f.get("name"), "age_days": None,
+                        "evidence": _evidence(f), "ts": None,
+                        "reason": "no timestamp: age unknown, not assumed current"})
             continue
         age_days = (now - ts).total_seconds() / 86400.0
         limit = LAB_MAX_AGE_DAYS if kind == "lab" else VITAL_MAX_AGE_HOURS / 24.0
@@ -409,20 +462,22 @@ def _assess(bundle: dict, now) -> list[dict]:
     pid = _pid(bundle)
     findings: list[dict] = []
 
-    vitals_facts = _latest(_facts(bundle, "vital"))
-    vitals = {f.get("name"): f.get("value") for f in vitals_facts}
+    vitals_facts = [f for f in _latest(_facts(bundle, "vital"))
+                    if fresh(f, now, VITAL_MAX_AGE_HOURS / 24.0)]
+    vitals = {f.get("name"): normalise_value(f) for f in vitals_facts}
     by_name = {f.get("name"): f for f in vitals_facts}
 
     if vitals:
         n = news2(vitals)
         if n["band"] != "low" or n["urgent"]:
             ev = [_evidence(by_name[k]) for k in n["params"] if k in by_name]
+            stamps = [by_name[k].get("ts") for k in n["params"] if k in by_name]
+            stamps = [t for t in stamps if t]
             findings.append(_finding(
                 "news2", "high" if n["score"] >= 7 else "medium",
                 "NEWS2 %d (%s)%s" % (n["score"], n["band"],
                                      "; single parameter scoring 3" if n["urgent"] else ""),
-                pid, ev, n["score"], by_name[next(iter(n["params"]))].get("ts")
-                if n["params"] and next(iter(n["params"])) in by_name else None))
+                pid, ev, n["score"], max(stamps) if stamps else None))
         q = qsofa(vitals)
         if q["positive"]:
             ev = [_evidence(f) for f in vitals_facts]
@@ -430,8 +485,9 @@ def _assess(bundle: dict, now) -> list[dict]:
                                      "qSOFA %d: sepsis screen positive" % q["score"],
                                      pid, ev, q["score"]))
 
-    lab_facts = _latest(_facts(bundle, "lab"))
-    labs = {f.get("name"): f.get("value") for f in lab_facts
+    lab_facts = [f for f in _latest(_facts(bundle, "lab"))
+                 if fresh(f, now, LAB_MAX_AGE_DAYS)]
+    labs = {f.get("name"): normalise_value(f) for f in lab_facts
             if isinstance(f.get("value"), (int, float))}
     lab_by_name = {f.get("name"): f for f in lab_facts}
 
@@ -459,8 +515,7 @@ def _assess(bundle: dict, now) -> list[dict]:
         patient = bundle.get("patient") or {}
         age = patient.get("age") or 0
         sex = patient.get("sex") or "M"
-        # SI creatinine umol/L -> mg/dL
-        scr_mg = float(creatinine) / 88.4 if float(creatinine) > 20 else float(creatinine)
+        scr_mg = creatinine_mgdl(creat_fact) if creat_fact is not None else float(creatinine)
         ck = ckd_epi_2021(scr_mg, age, sex)
         severity = "high" if ck["egfr"] < 30 else ("medium" if ck["egfr"] < 45 else "low")
         if ck["egfr"] < 60:

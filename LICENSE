@@ -2,6 +2,10 @@ MIT License
 
 Copyright (c) 2026 Solon
 
+Third-party material listed in THIRD_PARTY.md (the Agentware Trap Pack, the curated
+drug-interaction pairs and the facility fixture) keeps its own licence and is not
+covered by this grant.
+
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
 in the Software without restriction, including without limitation the rights

@@ -16,7 +16,7 @@ The whole agent is four concepts: a loop, a journal, a tool registry, and a poli
 engine. That is roughly 600 lines. LangGraph, the OpenAI Agents SDK and Pydantic AI
 each bring a state schema, a persistence model and an opinion about control flow that
 we would have to work around to get the two things we actually need — journal-before-effect
-and a kill switch that cancels in-flight tool calls.
+and a kill switch whose cancellation is checked by every writer at commit time.
 
 The reference we followed is `mini-SWE-agent`'s `agents/default.py`: about 190 lines
 with step, cost and wall-time limits, a consecutive-failure counter, and a trajectory
@@ -25,18 +25,25 @@ dump. That is the right size for this problem.
 ## 2. The loop
 
 ```
-state = replay(journal)                       # crash recovery starts here
-while state.status == running:
+state = new_run()                             # one invocation = one run
+while True:
     if steps > MAX_STEPS or cost > MAX_COST or now > DEADLINE:  -> terminal
     if kill_flag_present():                                     -> cancelled
-    turn  = llm(render(state), tools=ALLOWED)
+    turn  = planner.next_call(history)         # mock FSM or live model
     call  = validate(turn.tool_call)           # schema + allowlist + policy
-    if policy.class_of(call) == IRREVERSIBLE:  -> needs_human
-    journal.append(STEP_PROPOSED, call, idem=hash(run_id, seq))
-    result = execute(call, timeout=, idempotency_key=idem)
-    journal.append(STEP_RESULT | STEP_ERROR, result, tokens, latency)
-    state = compact_if_needed(state)
+    journal.append(DECISION, risk, decision, reason)
+    if policy.class_of(call) == IRREVERSIBLE:  -> suspended (call journalled)
+    journal.append(STEP_PROPOSED, call, idem=hash(run_id, seq), cost)
+    result = execute(call)                     # on a worker thread, kill-polled
+    journal.append(STEP_RESULT | STEP_ERROR, result, cost)
 ```
+
+A suspended run is resolved deliberately, not by restarting the loop:
+`bantay approve <run_id>` verifies the chain, journals an `approval` event, dispatches
+the pending call into a sandbox outbox and appends a terminal event. `--reject`
+cancels it. Crash recovery is *not* automatic: a killed process leaves a journal with
+no terminal event, `verify` says so, and `replay` reports `unfinished` rather than
+pretending the run completed.
 
 Terminal states are persisted with a reason, never just a status:
 `done | failed | needs_human | budget_exceeded | cancelled`.
@@ -44,9 +51,9 @@ Terminal states are persisted with a reason, never just a status:
 ### The four invariants
 
 1. **Journal before effect.** The proposal, including its idempotency key, is written
-   before the side effect. On restart we replay and resume at the first proposal with no
-   result. An effect that may already have landed is marked `indeterminate` and
-   escalated, never silently retried.
+   before the side effect, and every write tool re-checks the kill flag at commit. A
+   killed process can still leave a proposal with no result; `replay` reports it as
+   pending and `verify` refuses to call the run sealed.
 2. **Budgets live in the loop, not the prompt.** Steps, cost, wall-clock deadline, and a
    consecutive-failure cap of 3 per tool. A model cannot be trusted to respect these
    in context.
@@ -61,9 +68,10 @@ Classified at the boundary, not described in a prompt:
 
 | Class | Examples | Behaviour |
 |---|---|---|
-| transient | 429, 5xx, timeout | retry with jitter, capped |
-| terminal | 4xx, schema failure, policy denial | do not retry; feed the typed error back once, then fail the step |
-| indeterminate | timeout after a possible side effect | idempotency key or escalate |
+| transient | 429, 5xx, timeout | retried twice with exponential backoff, then raised |
+| malformed tool JSON | fence, prose around braces, single quotes | repaired twice, then the step fails with a typed error |
+| terminal | 4xx, schema failure, policy denial | not retried; the typed error is fed back into history, and counts toward the 3-failure cap |
+| empty answer | no tool call and no text | treated as a failure, never as "panel complete" |
 
 Retrying terminal errors is how an agent burns a budget in ninety seconds.
 
@@ -100,10 +108,12 @@ Risk classes are enforced in `policy.py`, not in the system prompt.
 - `HIGH` — permitted; every call is journalled with an idempotency key and is reversible
   in the sandbox.
 - `IRREVERSIBLE` — suspends the run into `needs_human`. The exact proposed call is
-  journalled; resuming replays with an approval event.
+  journalled in a `suspended` event; `bantay approve` journals the approval and
+  dispatches it to the sandbox outbox, `bantay approve --reject` cancels it.
 
-`--dry-run` returns the *predicted* effect of every tool (`would_write_task`, target,
-payload hash) and never touches the store.
+`--dry-run` returns the *predicted* effect of every writing tool (`predicted`, tool,
+target, payload hash) and dispatches none — medium risk included, which the first
+implementation got wrong.
 
 ## 5. Grounding and output
 
@@ -135,14 +145,15 @@ bantay/
   bantay/loop.py        the loop, budgets, terminal states
   bantay/journal.py     append-only event log, hash chain, replay
   bantay/tools.py       registry, schema validation, allowlist
-  bantay/policy.py      risk classes, dry-run, kill switch
+  bantay/policy.py      risk classes, dry-run, kill switch, egress allowlist
+  bantay/dosing.py      one normalising dose-language guard (policy + renderer)
   bantay/rules.py       NEWS2, qSOFA, CKD-EPI, critical values, staleness
   bantay/stats.py       Wilson intervals, minimum-denominator refusal
   bantay/brief.py       claim table → prose, anchor-or-drop renderer
   bantay/ingest.py      walk → extract → chunk → SQLite FTS5
   bantay/tui.py         live monitor
   bantay/trace_html.py  self-contained trace viewer
-  data/fhir/            40 Synthea patients (data, not code)
+  data/fhir/            40 synthetic patients, generated by data/seed.py
   data/outcomes/        synthetic cohort outcomes
   data/facilities/      HDX Metro Manila facilities
   traces/               committed real runs
